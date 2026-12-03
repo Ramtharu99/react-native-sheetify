@@ -21,6 +21,8 @@ export default defineConfig([
     rules: {
       'react/react-in-jsx-scope': 'off',
       'prettier/prettier': 'error',
+      // Render functions are part of the API.
+      'react/no-unstable-nested-components': ['warn', { allowAsProps: true }],
     },
   },
   {

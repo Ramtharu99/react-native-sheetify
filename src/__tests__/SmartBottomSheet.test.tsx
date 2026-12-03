@@ -1,0 +1,240 @@
+import { afterEach, beforeEach, expect, it, jest } from '@jest/globals';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { createRef } from 'react';
+import { Text, View } from 'react-native';
+import {
+  sheetManager,
+  SheetFlatList,
+  SheetScrollView,
+  SmartBottomSheet,
+  SmartBottomSheetProvider,
+  useBottomSheet,
+} from '..';
+import type { SmartBottomSheetProps, SmartBottomSheetRef } from '..';
+
+const layout = (height: number) => ({
+  nativeEvent: { layout: { x: 0, y: 0, width: 400, height } },
+});
+
+/** Lets pending messages between the threads arrive. */
+const flush = () =>
+  act(async () => {
+    await jest.advanceTimersByTimeAsync(1000);
+  });
+
+beforeEach(() => {
+  jest.useFakeTimers();
+});
+afterEach(() => {
+  jest.useRealTimers();
+});
+
+async function setup(props: SmartBottomSheetProps = {}) {
+  const ref = createRef<SmartBottomSheetRef>();
+  const events: string[] = [];
+  const element = (extra: SmartBottomSheetProps = {}) => (
+    <SmartBottomSheet
+      ref={ref}
+      testID="sheet"
+      snapPoints={['25%', '50%', '90%']}
+      onOpen={() => events.push('open')}
+      onClose={() => events.push('close')}
+      onChange={(index) => events.push(`change ${index}`)}
+      onAnimate={(from, to) => events.push(`animate ${from} ${to}`)}
+      onDismiss={(reason) => events.push(`dismiss ${reason}`)}
+      {...props}
+      {...extra}
+    >
+      {props.children ?? <Text>Content</Text>}
+    </SmartBottomSheet>
+  );
+  const view = await render(element());
+  const measure = async () => {
+    const container = screen.getByTestId('sheet-container');
+    await fireEvent(container, 'layout', layout(800));
+    await flush();
+  };
+  const run = async (action: () => void) => {
+    await act(async () => action());
+    await flush();
+  };
+  return {
+    ref,
+    events,
+    measure,
+    run,
+    update: async (extra: SmartBottomSheetProps) => {
+      await view.rerender(element(extra));
+      await flush();
+    },
+    /** Returns what happened since the last call. */
+    take: () => events.splice(0),
+  };
+}
+
+it('opens, moves and closes, with every event reported once', async () => {
+  const { ref, measure, run, take } = await setup();
+  expect(screen.queryByText('Content')).toBeNull();
+  expect(ref.current?.isOpen()).toBe(false);
+
+  await run(() => ref.current?.open());
+  await measure();
+  expect(screen.getByText('Content')).toBeTruthy();
+  expect(take()).toEqual(['animate -1 0', 'change 0', 'open']);
+  expect(ref.current?.getCurrentPosition()).toBe(200);
+
+  await run(() => ref.current?.open());
+  expect(take()).toEqual([]);
+
+  await run(() => ref.current?.expand());
+  expect(take()).toEqual(['animate 0 2', 'change 2']);
+  await run(() => ref.current?.snapToIndex(1));
+  expect(ref.current?.getCurrentIndex()).toBe(1);
+  await run(() => ref.current?.collapse());
+  expect(ref.current?.getCurrentIndex()).toBe(0);
+  await run(() => ref.current?.snapToPosition('75%'));
+  expect(ref.current?.getCurrentPosition()).toBe(600);
+  take();
+
+  await run(() => ref.current?.close());
+  expect(take()).toEqual(['animate 2 -1', 'change -1', 'close']);
+  expect(screen.queryByText('Content')).toBeNull();
+});
+
+it('reports why the user dismissed the sheet', async () => {
+  const { ref, measure, run, take } = await setup({
+    header: { title: 'Title', showCloseButton: true },
+  });
+  await run(() => ref.current?.open());
+  await measure();
+  await fireEvent.press(screen.getByTestId('sheet-backdrop'));
+  await flush();
+  expect(take()).toContain('dismiss backdrop');
+
+  await run(() => ref.current?.open(1));
+  await measure();
+  expect(ref.current?.getCurrentIndex()).toBe(1);
+  await fireEvent.press(screen.getByLabelText('Close'));
+  await flush();
+  expect(take().slice(-2)).toEqual(['dismiss closeButton', 'close']);
+});
+
+it('ignores the backdrop when closeOnBackdropPress is off', async () => {
+  const { ref, measure, run } = await setup({ closeOnBackdropPress: false });
+  await run(() => ref.current?.open());
+  await measure();
+  await fireEvent.press(screen.getByTestId('sheet-backdrop'));
+  await flush();
+  expect(ref.current?.isOpen()).toBe(true);
+});
+
+it('follows the visible prop', async () => {
+  const { measure, update, take } = await setup({ visible: true });
+  await measure();
+  expect(take()).toEqual(['animate -1 0', 'change 0', 'open']);
+  await update({ visible: false });
+  expect(take()).toEqual(['animate 0 -1', 'change -1', 'close']);
+});
+
+it('can close before it was measured', async () => {
+  const { ref, run, take } = await setup();
+  await run(() => {
+    ref.current?.open();
+    ref.current?.close();
+  });
+  expect(ref.current?.isOpen()).toBe(false);
+  expect(screen.queryByText('Content')).toBeNull();
+  expect(take()).toEqual(['close']);
+});
+
+it('opens persistent sheets on mount, without a backdrop', async () => {
+  const { measure, ref } = await setup({ modal: false });
+  await measure();
+  expect(ref.current?.isOpen()).toBe(true);
+  expect(screen.queryByTestId('sheet-backdrop')).toBeNull();
+});
+
+it('keeps its index when the snap points or the screen change', async () => {
+  const { ref, measure, run, update, take } = await setup();
+  await run(() => ref.current?.open(1));
+  await measure();
+  take();
+  await update({ snapPoints: ['25%', '60%'] });
+  expect(ref.current?.getCurrentPosition()).toBe(480);
+  await fireEvent(screen.getByTestId('sheet-container'), 'layout', layout(400));
+  await flush();
+  expect(ref.current?.getCurrentPosition()).toBe(240);
+  expect(take()).toEqual([]);
+});
+
+it('renders custom parts as elements, functions and components', async () => {
+  const Handle = () => {
+    useBottomSheet();
+    return <Text>Handle</Text>;
+  };
+  const { ref, measure, run } = await setup({
+    handleComponent: <Handle />,
+    headerComponent: ({ onClosePress }) => (
+      <Text onPress={onClosePress}>Header</Text>
+    ),
+    backdropComponent: <View testID="custom-backdrop" />,
+  });
+  await run(() => ref.current?.open());
+  await measure();
+  expect(screen.getByText('Handle')).toBeTruthy();
+  expect(screen.getByTestId('custom-backdrop')).toBeTruthy();
+  await fireEvent.press(screen.getByText('Header'));
+  await flush();
+  expect(ref.current?.isOpen()).toBe(false);
+});
+
+it('renders scrollables', async () => {
+  const { ref, measure, run } = await setup({
+    children: (
+      <>
+        <SheetScrollView>
+          <Text>In a ScrollView</Text>
+        </SheetScrollView>
+        <SheetFlatList
+          data={['In a FlatList']}
+          renderItem={({ item }) => <Text>{item}</Text>}
+        />
+      </>
+    ),
+  });
+  await run(() => ref.current?.open());
+  await measure();
+  expect(screen.getByText('In a ScrollView')).toBeTruthy();
+  expect(screen.getByText('In a FlatList')).toBeTruthy();
+});
+
+it('manages several named sheets inside a provider', async () => {
+  await render(
+    <SmartBottomSheetProvider>
+      <SmartBottomSheet name="a" testID="a" snapPoints={[200]}>
+        <Text>Sheet A</Text>
+        <SmartBottomSheet name="b" testID="b" snapPoints={[200]}>
+          <Text>Sheet B</Text>
+        </SmartBottomSheet>
+      </SmartBottomSheet>
+    </SmartBottomSheetProvider>
+  );
+  for (const name of ['a', 'b']) {
+    await act(async () => sheetManager.open(name));
+    await fireEvent(
+      screen.getByTestId(`${name}-container`, { includeHiddenElements: true }),
+      'layout',
+      layout(800)
+    );
+    await flush();
+  }
+  expect(sheetManager.getOpenCount()).toBe(2);
+  await act(async () => sheetManager.closeTop());
+  await flush();
+  expect(screen.queryByText('Sheet B')).toBeNull();
+  expect(screen.getByText('Sheet A')).toBeTruthy();
+  await act(async () => sheetManager.closeAll());
+  await flush();
+  expect(screen.queryByText('Sheet A')).toBeNull();
+  expect(sheetManager.getOpenCount()).toBe(0);
+});

@@ -2,7 +2,9 @@
   "compilerOptions": {
     "rootDir": ".",
     "paths": {
-      "react-native-sheetify": ["./src/index"]
+      "react-native-sheetify": ["./src/index"],
+      "react": ["./node_modules/@types/react"],
+      "react/*": ["./node_modules/@types/react/*"]
     },
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,

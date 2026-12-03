@@ -1,7 +1,7 @@
 {
   "name": "react-native-sheetify",
-  "version": "0.1.0",
-  "description": "A fully customizable, high-performance bottom sheet library for React Native with smooth animations, gesture handling, custom headers, snap points, and dynamic sizing.",
+  "version": "1.0.0",
+  "description": "A customizable bottom sheet for React Native and Expo, with snap points, dynamic height, custom headers, and gestures that work with lists.",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
   "exports": {
@@ -15,22 +15,13 @@
   "files": [
     "src",
     "lib",
-    "android",
-    "ios",
-    "cpp",
-    "*.podspec",
-    "react-native.config.js",
-    "!ios/build",
-    "!android/build",
-    "!android/gradle",
-    "!android/gradlew",
-    "!android/gradlew.bat",
-    "!android/local.properties",
+    "CHANGELOG.md",
     "!**/__tests__",
     "!**/__fixtures__",
     "!**/__mocks__",
     "!**/.*"
   ],
+  "sideEffects": false,
   "scripts": {
     "example": "yarn workspace react-native-sheetify-example",
     "clean": "del-cli android/build example/android/build example/android/app/build example/ios/build lib",
@@ -43,7 +34,16 @@
   "keywords": [
     "react-native",
     "ios",
-    "android"
+    "android",
+    "expo",
+    "bottom-sheet",
+    "bottomsheet",
+    "sheet",
+    "modal",
+    "action-sheet",
+    "snap-points",
+    "reanimated",
+    "gesture-handler"
   ],
   "repository": {
     "type": "git",
@@ -68,6 +68,7 @@
     "@react-native/eslint-config": "0.88.0",
     "@react-native/jest-preset": "0.88.0",
     "@release-it/conventional-changelog": "^12.0.2",
+    "@testing-library/react-native": "^14.1.1",
     "@types/react": "^19.2.0",
     "commitlint": "^21.2.4",
     "del-cli": "^8.0.1",
@@ -81,13 +82,22 @@
     "react": "19.3.0",
     "react-native": "0.88.0",
     "react-native-builder-bob": "^0.44.1",
+    "react-native-gesture-handler": "3.5.1",
+    "react-native-reanimated": "4.8.0",
+    "react-native-safe-area-context": "5.11.1",
+    "react-native-worklets": "0.14.1",
     "release-it": "^21.1.1",
+    "test-renderer": "^1.0.0",
     "turbo": "^2.11.10",
     "typescript": "^6.0.3"
   },
   "peerDependencies": {
-    "react": "*",
-    "react-native": "*"
+    "react": ">=19.0.0",
+    "react-native": ">=0.78.0",
+    "react-native-gesture-handler": ">=2.24.0",
+    "react-native-reanimated": ">=4.0.0",
+    "react-native-safe-area-context": ">=5.0.0",
+    "react-native-worklets": ">=0.5.0"
   },
   "workspaces": [
     "example"
@@ -123,7 +133,14 @@
     "modulePathIgnorePatterns": [
       "<rootDir>/example/node_modules",
       "<rootDir>/lib/"
-    ]
+    ],
+    "setupFiles": [
+      "./jest.setup.js"
+    ],
+    "transformIgnorePatterns": [
+      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)/|react-native-|@react-native/)"
+    ],
+    "resolver": "react-native-reanimated/jest/resolver"
   },
   "commitlint": {
     "extends": [
@@ -152,6 +169,13 @@
           "name": "angular"
         }
       }
+    },
+    "hooks": {
+      "before:init": [
+        "yarn lint",
+        "yarn typecheck",
+        "yarn test"
+      ]
     }
   },
   "prettier": {
