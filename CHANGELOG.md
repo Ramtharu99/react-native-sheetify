@@ -5,7 +5,7 @@
 First version.
 
 - Modal, persistent, floating and nested bottom sheets
-- Looks and moves like the system sheets on iOS
+- Looks and moves like the system sheets on iOS, with glass header buttons
 - Snap points and dynamic height
 - Customizable header, handle, backdrop and container
 - Gestures that work together with scrollable content

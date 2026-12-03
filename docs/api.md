@@ -150,8 +150,9 @@ For components inside a sheet. Returns the methods above and:
 
 ## Other exports
 
-| Name                                                   | Description                                                                       |
-| ------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| `SheetScrollView`, `SheetFlatList`, `SheetSectionList` | Scrollables for use inside a sheet                                                |
-| `createSheetScrollable(Component)`                     | Makes another scrollable work inside a sheet                                      |
-| `sheetManager`                                         | `open(name, index?)`, `close(name)`, `closeTop()`, `closeAll()`, `getOpenCount()` |
+| Name                                                   | Description                                                                                                                       |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `SheetScrollView`, `SheetFlatList`, `SheetSectionList` | Scrollables for use inside a sheet                                                                                                |
+| `SheetHeaderButton`                                    | Button for the header, like the close button. Takes `children`, `onPress`, `disabled`, `style`, `accessibilityLabel` and `testID` |
+| `createSheetScrollable(Component)`                     | Makes another scrollable work inside a sheet                                                                                      |
+| `sheetManager`                                         | `open(name, index?)`, `close(name)`, `closeTop()`, `closeAll()`, `getOpenCount()`                                                 |

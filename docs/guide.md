@@ -134,6 +134,24 @@ The sheet is opaque. For Liquid Glass, pass the glass view of your choice:
 />
 ```
 
+Use `SheetHeaderButton` for buttons that match the close button. On iOS 26 and later they look like glass, and swell and stretch along with your finger:
+
+```tsx
+import { BottomSheet, SheetHeaderButton } from 'react-native-sheetify';
+
+<BottomSheet
+  header={{
+    title: 'Groceries',
+    leftComponent: <SheetHeaderButton onPress={sort}>Sort</SheetHeaderButton>,
+    rightComponent: (
+      <SheetHeaderButton onPress={share} accessibilityLabel="Share">
+        <ShareIcon />
+      </SheetHeaderButton>
+    ),
+  }}
+/>;
+```
+
 Replace the header completely with an element, or with a function that receives the methods of the sheet:
 
 ```tsx

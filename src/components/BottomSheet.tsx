@@ -13,7 +13,11 @@ import {
 } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
 import { DEFAULT_Z_INDEX } from '../constants/defaults';
-import { SheetContext, SheetScrollContext } from '../hooks/useBottomSheet';
+import {
+  SheetContext,
+  SheetScrollContext,
+  SheetThemeContext,
+} from '../hooks/useBottomSheet';
 import type { SheetScrollContextValue } from '../hooks/useBottomSheet';
 import { useEvent } from '../hooks/useEvent';
 import { InsetsReporter, useSafeArea } from '../hooks/useSafeArea';
@@ -251,74 +255,79 @@ export function BottomSheet(props: BottomSheetProps) {
           />
         )}
         <SheetContext.Provider value={context}>
-          <SheetScrollContext.Provider value={scrollContext}>
-            <BottomSheetContainer
-              styles={containerStyles}
-              backgroundComponent={props.backgroundComponent}
-              horizontalAlignment={props.horizontalAlignment ?? 'center'}
-              position={position}
-              slideHeight={animation.slideHeight}
-              limit={limit}
-              bottomOffset={bottomOffset}
-              inset={inset}
-              topRadius={theme.topRadius}
-              bottomRadius={theme.bottomRadius}
-              accessibilityLabel={props.accessibilityLabel}
-              testID={props.testID}
-            >
-              {(showHandle || showHeader) && (
-                <View
-                  onLayout={(event: LayoutChangeEvent) =>
-                    measure('header', event.nativeEvent.layout.height)
-                  }
-                >
-                  {showHandle && (
-                    <GestureDetector gesture={gestures.handle}>
-                      <View collapsable={false}>
-                        <BottomSheetHandle
-                          component={handleComponent}
-                          context={context}
-                          style={handleStyle}
-                          theme={theme.handle}
-                        />
-                      </View>
-                    </GestureDetector>
-                  )}
-                  {showHeader && (
-                    <GestureDetector gesture={gestures.header}>
-                      <View collapsable={false}>
-                        {headerComponent ? (
-                          <Slot content={headerComponent} props={headerProps} />
-                        ) : (
-                          <BottomSheetHeader
-                            config={header ?? {}}
-                            renderProps={headerProps}
-                            theme={theme}
-                          />
-                        )}
-                      </View>
-                    </GestureDetector>
-                  )}
-                </View>
-              )}
-              <GestureDetector gesture={gestures.content}>
-                <View collapsable={false}>
-                  <BottomSheetContent
-                    style={props.contentContainerStyle}
-                    isDynamic={isDynamic}
-                    layoutHeight={animation.layoutHeight}
-                    bottomInset={bottomInset}
-                    limit={limit}
-                    headerHeight={headerHeight ?? 0}
-                    paddingVertical={paddingVertical}
-                    onMeasure={(height) => measure('content', height)}
+          <SheetThemeContext.Provider value={theme}>
+            <SheetScrollContext.Provider value={scrollContext}>
+              <BottomSheetContainer
+                styles={containerStyles}
+                backgroundComponent={props.backgroundComponent}
+                horizontalAlignment={props.horizontalAlignment ?? 'center'}
+                position={position}
+                slideHeight={animation.slideHeight}
+                limit={limit}
+                bottomOffset={bottomOffset}
+                inset={inset}
+                topRadius={theme.topRadius}
+                bottomRadius={theme.bottomRadius}
+                accessibilityLabel={props.accessibilityLabel}
+                testID={props.testID}
+              >
+                {(showHandle || showHeader) && (
+                  <View
+                    onLayout={(event: LayoutChangeEvent) =>
+                      measure('header', event.nativeEvent.layout.height)
+                    }
                   >
-                    {children}
-                  </BottomSheetContent>
-                </View>
-              </GestureDetector>
-            </BottomSheetContainer>
-          </SheetScrollContext.Provider>
+                    {showHandle && (
+                      <GestureDetector gesture={gestures.handle}>
+                        <View collapsable={false}>
+                          <BottomSheetHandle
+                            component={handleComponent}
+                            context={context}
+                            style={handleStyle}
+                            theme={theme.handle}
+                          />
+                        </View>
+                      </GestureDetector>
+                    )}
+                    {showHeader && (
+                      <GestureDetector gesture={gestures.header}>
+                        <View collapsable={false}>
+                          {headerComponent ? (
+                            <Slot
+                              content={headerComponent}
+                              props={headerProps}
+                            />
+                          ) : (
+                            <BottomSheetHeader
+                              config={header ?? {}}
+                              renderProps={headerProps}
+                              theme={theme}
+                            />
+                          )}
+                        </View>
+                      </GestureDetector>
+                    )}
+                  </View>
+                )}
+                <GestureDetector gesture={gestures.content}>
+                  <View collapsable={false}>
+                    <BottomSheetContent
+                      style={props.contentContainerStyle}
+                      isDynamic={isDynamic}
+                      layoutHeight={animation.layoutHeight}
+                      bottomInset={bottomInset}
+                      limit={limit}
+                      headerHeight={headerHeight ?? 0}
+                      paddingVertical={paddingVertical}
+                      onMeasure={(height) => measure('content', height)}
+                    >
+                      {children}
+                    </BottomSheetContent>
+                  </View>
+                </GestureDetector>
+              </BottomSheetContainer>
+            </SheetScrollContext.Provider>
+          </SheetThemeContext.Provider>
         </SheetContext.Provider>
       </View>
     </GestureHandlerRootView>

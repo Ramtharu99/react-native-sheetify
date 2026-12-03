@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 import {
   sheetManager,
   SheetFlatList,
+  SheetHeaderButton,
   SheetScrollView,
   BottomSheet,
   useBottomSheet,
@@ -186,6 +187,28 @@ it('renders custom parts as elements, functions and components', async () => {
   await fireEvent.press(screen.getByText('Header'));
   await flush();
   expect(ref.current?.isOpen()).toBe(false);
+});
+
+it('has header buttons that respond to presses', async () => {
+  const onPress = jest.fn();
+  const { ref, measure, run } = await setup({
+    header: {
+      title: 'Title',
+      leftComponent: (
+        <SheetHeaderButton onPress={onPress}>Sort</SheetHeaderButton>
+      ),
+      rightComponent: (
+        <SheetHeaderButton disabled onPress={onPress}>
+          Save
+        </SheetHeaderButton>
+      ),
+    },
+  });
+  await run(() => ref.current?.open());
+  await measure();
+  await fireEvent.press(screen.getByText('Sort'));
+  await fireEvent.press(screen.getByText('Save'));
+  expect(onPress).toHaveBeenCalledTimes(1);
 });
 
 it('renders scrollables', async () => {

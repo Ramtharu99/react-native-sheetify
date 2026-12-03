@@ -1,9 +1,11 @@
 import { createContext, useContext } from 'react';
 import type { SharedValue } from 'react-native-reanimated';
 import type { SheetContextValue } from '../types/bottomSheet.types';
+import type { SheetTheme } from '../utils/appearance';
 import type { SheetPanGesture } from './useSheetGestures';
 
 export const SheetContext = createContext<SheetContextValue | null>(null);
+export const SheetThemeContext = createContext<SheetTheme | null>(null);
 
 /** Controls the sheet this component is rendered in. */
 export function useBottomSheet(): SheetContextValue {

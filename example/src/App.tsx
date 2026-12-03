@@ -17,6 +17,7 @@ import {
 import {
   sheetManager,
   SheetFlatList,
+  SheetHeaderButton,
   SheetScrollView,
   SheetSectionList,
   BottomSheet,
@@ -49,10 +50,15 @@ const CITIES = [
 
 const SECTIONS = [
   { title: 'Fruit', data: ['Apples', 'Bananas', 'Mangoes', 'Pears', 'Plums'] },
-  { title: 'Vegetables', data: ['Beans', 'Carrots', 'Kale', 'Okra', 'Peas'] },
   { title: 'Grains', data: ['Barley', 'Millet', 'Oats', 'Rice', 'Wheat'] },
   { title: 'Spices', data: ['Cumin', 'Ginger', 'Pepper', 'Turmeric'] },
+  { title: 'Vegetables', data: ['Beans', 'Carrots', 'Kale', 'Okra', 'Peas'] },
 ];
+
+const REVERSED_SECTIONS = SECTIONS.map(({ title, data }) => ({
+  title,
+  data: [...data].reverse(),
+})).reverse();
 
 const FIELDS = [
   'Full name',
@@ -199,15 +205,25 @@ function ListSheet({ ref }: DemoProps) {
 }
 
 function SectionSheet({ ref }: DemoProps) {
+  const [isReversed, setIsReversed] = useState(false);
   return (
     <BottomSheet
       ref={ref}
       testID="sections"
       snapPoints={['100%']}
-      header={{ title: 'Groceries', align: 'center', showCloseButton: true }}
+      header={{
+        title: 'Groceries',
+        align: 'center',
+        leftComponent: (
+          <SheetHeaderButton onPress={() => setIsReversed((value) => !value)}>
+            {isReversed ? 'Z–A' : 'A–Z'}
+          </SheetHeaderButton>
+        ),
+        showCloseButton: true,
+      }}
     >
       <SheetSectionList
-        sections={SECTIONS}
+        sections={isReversed ? REVERSED_SECTIONS : SECTIONS}
         keyExtractor={(item) => item}
         renderItem={({ item }) => <Row title={item} />}
         renderSectionHeader={({ section }) => (

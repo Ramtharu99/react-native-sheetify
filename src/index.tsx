@@ -5,6 +5,7 @@ export {
   SheetScrollView,
   SheetSectionList,
 } from './components/createSheetScrollable';
+export { SheetHeaderButton } from './components/SheetHeaderButton';
 export { useBottomSheet } from './hooks/useBottomSheet';
 export { sheetManager } from './utils/sheetStack';
 
@@ -24,6 +25,7 @@ export type {
   BottomSheetRef,
   SnapPoint,
 } from './types/bottomSheet.types';
+export type { SheetHeaderButtonProps } from './components/SheetHeaderButton';
 export type {
   SheetHeaderConfig,
   SheetHeaderRenderProps,

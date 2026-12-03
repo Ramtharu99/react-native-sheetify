@@ -21,13 +21,15 @@ export interface SheetTheme {
     titleSize: number;
     subtitleSize: number;
   };
-  closeButton: {
+  headerButton: {
+    /** Looks like glass, and moves along with the finger. */
+    isGlass: boolean;
     size: number;
-    lineLength: number;
-    lineWidth: number;
+    fontSize: number;
     color: string;
     backgroundColor: string;
-    borderColor?: string;
+    /** Length of the lines of the close icon. */
+    closeIconSize: number;
   };
 }
 
@@ -39,12 +41,13 @@ const CLASSIC: SheetTheme = {
   spring: { damping: 38, stiffness: 320 },
   handle: { width: 36, height: 5, paddingVertical: 10, color: '#C7C7CC' },
   header: { align: 'left', titleSize: 18, subtitleSize: 14 },
-  closeButton: {
+  headerButton: {
+    isGlass: false,
     size: 30,
-    lineLength: 13,
-    lineWidth: 2,
+    fontSize: 14,
     color: '#5A5A5F',
     backgroundColor: '#EEEEF0',
+    closeIconSize: 13,
   },
 };
 
@@ -71,13 +74,13 @@ const IOS_26: SheetTheme = {
     paddingVertical: 6,
     color: 'rgba(60, 60, 67, 0.3)',
   },
-  closeButton: {
+  headerButton: {
+    isGlass: true,
     size: 44,
-    lineLength: 22,
-    lineWidth: 2,
+    fontSize: 17,
     color: '#1C1C1E',
-    backgroundColor: '#FFFFFF',
-    borderColor: 'rgba(60, 60, 67, 0.18)',
+    backgroundColor: 'rgba(250, 250, 251, 0.8)',
+    closeIconSize: 22,
   },
 };
 
