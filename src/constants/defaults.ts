@@ -1,10 +1,3 @@
-export const DEFAULT_SPRING = {
-  damping: 38,
-  stiffness: 320,
-  mass: 1,
-  overshootClamping: false,
-} as const;
-
 export const DEFAULT_TIMING_DURATION = 280;
 
 export const DEFAULT_GESTURE = {

@@ -9,7 +9,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import type { DismissReason } from '../types/bottomSheet.types';
 import { createAnimation } from '../utils/animations';
 import type { AnimationConfig } from '../utils/animations';
-import { getAnimatedIndex, maxOf } from '../utils/snapPoints';
+import { getAnimatedIndex, maxOf, minOf } from '../utils/snapPoints';
 
 export interface MoveOptions {
   height: number;
@@ -31,6 +31,12 @@ export interface SheetAnimation {
    * or ends, so the content is not laid out again on every frame.
    */
   layoutHeight: SharedValue<number>;
+  /**
+   * Height below which the sheet slides off the screen, instead of getting
+   * shorter. That is the lowest snap point, except while the sheet grows
+   * towards a new one, as its bottom edge has to stay in place then.
+   */
+  slideHeight: SharedValue<number>;
   isDragging: SharedValue<boolean>;
   /** Worklet. Starts moving the sheet. */
   moveTo: (options: MoveOptions) => void;
@@ -53,15 +59,29 @@ export function useSheetAnimation({
   const points = useSharedValue<number[]>([]);
   const targetIndex = useSharedValue(-1);
   const layoutHeight = useSharedValue(0);
+  const slideHeight = useSharedValue(0);
   const isDragging = useSharedValue(false);
   const animatedIndex = useDerivedValue(() =>
     getAnimatedIndex(position.value, points.value)
   );
 
+  const updateSlideHeight = useCallback(() => {
+    'worklet';
+    const current = position.value;
+    const lowest = minOf(points.value);
+    if (current <= 0) {
+      slideHeight.value = lowest;
+    } else if (current >= slideHeight.value) {
+      slideHeight.value = Math.min(lowest, current);
+    }
+    // Otherwise it is sliding already, and would jump.
+  }, [points, position, slideHeight]);
+
   const moveTo = useCallback(
     ({ height, index, velocity = 0, reason, animated = true }: MoveOptions) => {
       'worklet';
       targetIndex.value = index;
+      updateSlideHeight();
       if (height > layoutHeight.value) {
         layoutHeight.value = height;
       }
@@ -74,6 +94,7 @@ export function useSheetAnimation({
           return;
         }
         layoutHeight.value = height;
+        updateSlideHeight();
         scheduleOnRN(onMoveEnd, index);
       };
 
@@ -85,15 +106,24 @@ export function useSheetAnimation({
         onFinish(true);
       }
     },
-    [config, layoutHeight, onMoveEnd, onMoveStart, position, targetIndex]
+    [
+      config,
+      layoutHeight,
+      onMoveEnd,
+      onMoveStart,
+      position,
+      targetIndex,
+      updateSlideHeight,
+    ]
   );
 
   const grab = useCallback(() => {
     'worklet';
     cancelAnimation(position);
+    updateSlideHeight();
     isDragging.value = true;
     layoutHeight.value = Math.max(layoutHeight.value, maxOf(points.value));
-  }, [isDragging, layoutHeight, points, position]);
+  }, [isDragging, layoutHeight, points, position, updateSlideHeight]);
 
   return useMemo(
     () => ({
@@ -102,6 +132,7 @@ export function useSheetAnimation({
       points,
       targetIndex,
       layoutHeight,
+      slideHeight,
       isDragging,
       moveTo,
       grab,
@@ -112,6 +143,7 @@ export function useSheetAnimation({
       points,
       targetIndex,
       layoutHeight,
+      slideHeight,
       isDragging,
       moveTo,
       grab,

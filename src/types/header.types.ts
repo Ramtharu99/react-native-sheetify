@@ -27,7 +27,7 @@ export interface SheetHeaderConfig {
   closeButtonAccessibilityLabel?: string;
   /** Show the drag indicator. @default true */
   showHandle?: boolean;
-  /** @default 'left' */
+  /** @default 'left', or 'center' with the iOS appearance */
   align?: 'left' | 'center';
   height?: number;
   backgroundColor?: ColorValue;

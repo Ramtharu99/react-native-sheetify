@@ -42,7 +42,7 @@ export function createSheetScrollable<Props extends object>(
     const context = useContext(SheetScrollContext);
     if (!context) {
       throw new Error(
-        '[react-native-sheetify] Sheet scrollables must be used inside a SmartBottomSheet.'
+        '[react-native-sheetify] Sheet scrollables must be used inside a BottomSheet.'
       );
     }
     const { contentGesture, isTouchingScrollable, activeScrollOffset } =

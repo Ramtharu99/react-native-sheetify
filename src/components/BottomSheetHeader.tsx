@@ -5,11 +5,13 @@ import type {
   SheetHeaderConfig,
   SheetHeaderRenderProps,
 } from '../types/header.types';
+import type { SheetTheme } from '../utils/appearance';
 import { Slot } from './Slot';
 
 interface Props {
   config: SheetHeaderConfig;
   renderProps: SheetHeaderRenderProps;
+  theme: SheetTheme;
 }
 
 export function isHeaderVisible(config: SheetHeaderConfig | undefined) {
@@ -44,11 +46,20 @@ function renderText(
   );
 }
 
-export function BottomSheetHeader({ config, renderProps }: Props) {
-  const isCentered = config.align === 'center';
+export function BottomSheetHeader({ config, renderProps, theme }: Props) {
+  const { closeButton } = theme;
+  const isCentered = (config.align ?? theme.header.align) === 'center';
   const hasRight = Boolean(config.rightComponent || config.showCloseButton);
   // Both sides take the same space, which keeps a centered title centered.
-  const sideStyle = isCentered && styles.equalSide;
+  const sideStyle = isCentered && [
+    styles.equalSide,
+    config.showCloseButton && { minWidth: closeButton.size },
+  ];
+  const lineStyle = {
+    width: closeButton.lineLength,
+    height: closeButton.lineWidth,
+    backgroundColor: closeButton.color,
+  };
 
   return (
     <View
@@ -66,6 +77,7 @@ export function BottomSheetHeader({ config, renderProps }: Props) {
           config.title,
           [
             styles.titleText,
+            { fontSize: theme.header.titleSize },
             isCentered && styles.centeredText,
             config.titleStyle,
           ],
@@ -75,6 +87,7 @@ export function BottomSheetHeader({ config, renderProps }: Props) {
           config.subtitle,
           [
             styles.subtitleText,
+            { fontSize: theme.header.subtitleSize },
             isCentered && styles.centeredText,
             config.subtitleStyle,
           ],
@@ -97,11 +110,25 @@ export function BottomSheetHeader({ config, renderProps }: Props) {
                 }
                 style={({ pressed }) => [
                   styles.closeButton,
+                  {
+                    width: closeButton.size,
+                    height: closeButton.size,
+                    borderRadius: closeButton.size / 2,
+                    backgroundColor: closeButton.backgroundColor,
+                  },
+                  closeButton.borderColor !== undefined && {
+                    borderWidth: StyleSheet.hairlineWidth,
+                    borderColor: closeButton.borderColor,
+                  },
                   pressed && styles.pressed,
                 ]}
               >
-                <View style={[styles.closeLine, styles.closeLineDown]} />
-                <View style={[styles.closeLine, styles.closeLineUp]} />
+                <View
+                  style={[styles.closeLine, lineStyle, styles.closeLineDown]}
+                />
+                <View
+                  style={[styles.closeLine, lineStyle, styles.closeLineUp]}
+                />
               </Pressable>
             ))}
         </View>
@@ -128,24 +155,17 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     gap: 12,
   },
-  titleText: { fontSize: 18, fontWeight: '600', color: '#1C1C1E' },
-  subtitleText: { fontSize: 14, color: '#6C6C70', marginTop: 2 },
+  titleText: { fontWeight: '600', color: '#1C1C1E' },
+  subtitleText: { color: '#6C6C70', marginTop: 2 },
   centeredText: { textAlign: 'center' },
   closeButton: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#EEEEF0',
   },
   pressed: { opacity: 0.6 },
   closeLine: {
     position: 'absolute',
-    width: 13,
-    height: 2,
     borderRadius: 1,
-    backgroundColor: '#5A5A5F',
   },
   closeLineDown: { transform: [{ rotate: '45deg' }] },
   closeLineUp: { transform: [{ rotate: '-45deg' }] },

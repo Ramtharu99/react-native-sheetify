@@ -10,7 +10,7 @@ export function useBottomSheet(): SheetContextValue {
   const context = useContext(SheetContext);
   if (!context) {
     throw new Error(
-      '[react-native-sheetify] useBottomSheet must be used inside a SmartBottomSheet.'
+      '[react-native-sheetify] useBottomSheet must be used inside a BottomSheet.'
     );
   }
   return context;

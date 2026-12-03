@@ -9,14 +9,15 @@ import type {
   SheetBackdropRenderProps,
   SheetSlot,
 } from '../types/bottomSheet.types';
-import { clamp, minOf } from '../utils/snapPoints';
+import { clamp } from '../utils/snapPoints';
 import { Slot } from './Slot';
 
 interface Props {
   config: SheetBackdropConfig | undefined;
   component: SheetSlot<SheetBackdropRenderProps> | undefined;
   renderProps: SheetBackdropRenderProps;
-  points: SharedValue<number[]>;
+  slideHeight: SharedValue<number>;
+  defaultOpacity: number;
   closeOnPress: boolean;
   closeOnSwipe: boolean;
   testID?: string;
@@ -28,7 +29,8 @@ export function BottomSheetBackdrop({
   config,
   component,
   renderProps,
-  points,
+  slideHeight,
+  defaultOpacity,
   closeOnPress,
   closeOnSwipe,
   testID,
@@ -50,7 +52,7 @@ export function BottomSheetBackdrop({
   );
 
   const fadeStyle = useAnimatedStyle(() => {
-    const lowest = minOf(points.value);
+    const lowest = slideHeight.value;
     return {
       opacity: lowest > 0 ? clamp(animatedPosition.value / lowest, 0, 1) : 0,
     };
@@ -69,7 +71,7 @@ export function BottomSheetBackdrop({
             StyleSheet.absoluteFill,
             {
               backgroundColor: config?.color ?? '#000000',
-              opacity: config?.opacity ?? 0.5,
+              opacity: config?.opacity ?? defaultOpacity,
             },
             config?.style,
           ]}

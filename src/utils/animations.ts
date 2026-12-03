@@ -5,8 +5,9 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 import type { EasingFunction } from 'react-native-reanimated';
-import { DEFAULT_SPRING, DEFAULT_TIMING_DURATION } from '../constants/defaults';
-import type { SmartBottomSheetProps } from '../types/bottomSheet.types';
+import { DEFAULT_TIMING_DURATION } from '../constants/defaults';
+import type { BottomSheetProps } from '../types/bottomSheet.types';
+import type { SheetTheme } from './appearance';
 
 export interface AnimationConfig {
   type: 'spring' | 'timing';
@@ -25,22 +26,24 @@ const REDUCE_MOTION = {
   never: ReduceMotion.Never,
 } as const;
 
-export function getAnimationConfig({
-  animationType = 'spring',
-  springConfig,
-  timingConfig,
-  reduceMotion = 'system',
-}: Pick<
-  SmartBottomSheetProps,
-  'animationType' | 'springConfig' | 'timingConfig' | 'reduceMotion'
->): AnimationConfig {
+export function getAnimationConfig(
+  {
+    animationType = 'spring',
+    springConfig,
+    timingConfig,
+    reduceMotion = 'system',
+  }: Pick<
+    BottomSheetProps,
+    'animationType' | 'springConfig' | 'timingConfig' | 'reduceMotion'
+  >,
+  spring: SheetTheme['spring']
+): AnimationConfig {
   return {
     type: animationType,
-    damping: springConfig?.damping ?? DEFAULT_SPRING.damping,
-    stiffness: springConfig?.stiffness ?? DEFAULT_SPRING.stiffness,
-    mass: springConfig?.mass ?? DEFAULT_SPRING.mass,
-    overshootClamping:
-      springConfig?.overshootClamping ?? DEFAULT_SPRING.overshootClamping,
+    damping: springConfig?.damping ?? spring.damping,
+    stiffness: springConfig?.stiffness ?? spring.stiffness,
+    mass: springConfig?.mass ?? 1,
+    overshootClamping: springConfig?.overshootClamping ?? false,
     duration: timingConfig?.duration ?? DEFAULT_TIMING_DURATION,
     easing: timingConfig?.easing,
     reduceMotion: REDUCE_MOTION[reduceMotion],
@@ -74,7 +77,9 @@ export function createAnimation(
       velocity,
       // A closing sheet has nothing to bounce against.
       overshootClamping: config.overshootClamping || toValue === 0,
-      energyThreshold: 1e-6,
+      // The modal blocks the screen until the sheet is closed, so do not wait for
+      // the last bit of the movement, which can hardly be seen.
+      energyThreshold: toValue === 0 ? 1e-4 : 1e-6,
       reduceMotion: config.reduceMotion,
     },
     onFinish

@@ -4,15 +4,13 @@ import {
   SafeAreaInsetsContext,
 } from 'react-native-safe-area-context';
 import type { EdgeInsets } from 'react-native-safe-area-context';
-import type { SmartBottomSheetProps } from '../types/bottomSheet.types';
+import type { BottomSheetProps } from '../types/bottomSheet.types';
 
 /**
  * Insets to respect. Works without a SafeAreaProvider, but then is static.
  * Call `onInsetsChange` with the insets of the place the sheet is rendered in.
  */
-export function useSafeArea(
-  safeArea: SmartBottomSheetProps['safeArea'] = true
-) {
+export function useSafeArea(safeArea: BottomSheetProps['safeArea'] = true) {
   const outer =
     useContext(SafeAreaInsetsContext) ?? initialWindowMetrics?.insets;
   const [inner, onInsetsChange] = useState<EdgeInsets | null>(null);

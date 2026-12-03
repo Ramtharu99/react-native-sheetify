@@ -28,7 +28,7 @@ export interface SheetMethods {
   snapToPosition: (position: SheetSize) => void;
 }
 
-export interface SmartBottomSheetRef extends SheetMethods {
+export interface BottomSheetRef extends SheetMethods {
   /** Index of the snap point the sheet last settled on, `-1` when closed. */
   getCurrentIndex: () => number;
   /** Current height of the sheet in points, also while it is moving. */
@@ -54,7 +54,10 @@ export interface SheetBackdropRenderProps extends SheetContextValue {
 export interface SheetBackdropConfig {
   /** @default '#000000' */
   color?: ColorValue;
-  /** Opacity once the lowest snap point is reached. @default 0.5 */
+  /**
+   * Opacity once the lowest snap point is reached.
+   * @default 0.5, or 0.2 with the iOS appearance
+   */
   opacity?: number;
   /**
    * Rendered behind the color and faded with it. Pass the blur view of your
@@ -67,9 +70,9 @@ export interface SheetBackdropConfig {
 }
 
 export interface SheetSpringConfig {
-  /** @default 38 */
+  /** @default 38, or 41 with the iOS appearance */
   damping?: number;
-  /** @default 320 */
+  /** @default 320, or 425 with the iOS appearance */
   stiffness?: number;
   /** @default 1 */
   mass?: number;
@@ -100,8 +103,8 @@ export interface SheetGestureConfig {
   enableOverDrag?: boolean;
 }
 
-export interface SmartBottomSheetProps {
-  ref?: Ref<SmartBottomSheetRef>;
+export interface BottomSheetProps {
+  ref?: Ref<BottomSheetRef>;
   children?: ReactNode;
 
   /** Registers the sheet with `sheetManager` under this name. */
@@ -130,6 +133,12 @@ export interface SmartBottomSheetProps {
    * @default true when `snapPoints` is not set
    */
   enableDynamicSizing?: boolean;
+
+  /**
+   * `system` looks and moves like the sheets of iOS itself on iOS. `classic`
+   * is the same on every platform. @default 'system'
+   */
+  appearance?: 'system' | 'classic';
 
   /** Options for the built-in header. */
   header?: SheetHeaderConfig;

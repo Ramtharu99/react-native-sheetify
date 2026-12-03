@@ -1,4 +1,4 @@
-export { SmartBottomSheet } from './components/SmartBottomSheet';
+export { BottomSheet } from './components/BottomSheet';
 export {
   createSheetScrollable,
   SheetFlatList,
@@ -20,8 +20,8 @@ export type {
   SheetSlot,
   SheetSpringConfig,
   SheetTimingConfig,
-  SmartBottomSheetProps,
-  SmartBottomSheetRef,
+  BottomSheetProps,
+  BottomSheetRef,
   SnapPoint,
 } from './types/bottomSheet.types';
 export type {

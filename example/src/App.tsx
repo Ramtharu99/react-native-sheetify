@@ -19,10 +19,10 @@ import {
   SheetFlatList,
   SheetScrollView,
   SheetSectionList,
-  SmartBottomSheet,
+  BottomSheet,
   useBottomSheet,
 } from 'react-native-sheetify';
-import type { SmartBottomSheetRef } from 'react-native-sheetify';
+import type { BottomSheetRef } from 'react-native-sheetify';
 
 const CITIES = [
   ['Kathmandu', 'Nepal'],
@@ -68,7 +68,7 @@ const FIELDS = [
 
 const COLORS = ['#5B5BD6', '#E5484D', '#30A46C', '#F76B15', '#0090FF'];
 
-type DemoProps = { ref: Ref<SmartBottomSheetRef> };
+type DemoProps = { ref: Ref<BottomSheetRef> };
 
 function Button({ title, onPress }: { title: string; onPress: () => void }) {
   return (
@@ -99,7 +99,7 @@ function Row({ title, detail }: { title: string; detail?: string }) {
 
 function SnapPointsSheet({ ref }: DemoProps) {
   return (
-    <SmartBottomSheet
+    <BottomSheet
       ref={ref}
       testID="snap-points"
       snapPoints={['30%', '55%', '90%']}
@@ -116,7 +116,7 @@ function SnapPointsSheet({ ref }: DemoProps) {
       onHapticFeedback={() => console.log('onHapticFeedback')}
     >
       <SnapPointsContent />
-    </SmartBottomSheet>
+    </BottomSheet>
   );
 }
 
@@ -135,7 +135,7 @@ function SnapPointsContent() {
 function DynamicSheet({ ref }: DemoProps) {
   const [count, setCount] = useState(2);
   return (
-    <SmartBottomSheet
+    <BottomSheet
       ref={ref}
       testID="dynamic"
       header={{
@@ -159,14 +159,14 @@ function DynamicSheet({ ref }: DemoProps) {
           </View>
         </View>
       </View>
-    </SmartBottomSheet>
+    </BottomSheet>
   );
 }
 
 function ListSheet({ ref }: DemoProps) {
   const [query, setQuery] = useState('');
   return (
-    <SmartBottomSheet
+    <BottomSheet
       ref={ref}
       testID="list"
       snapPoints={['50%', '90%']}
@@ -194,13 +194,13 @@ function ListSheet({ ref }: DemoProps) {
           <Row title={item.name} detail={item.country} />
         )}
       />
-    </SmartBottomSheet>
+    </BottomSheet>
   );
 }
 
 function SectionSheet({ ref }: DemoProps) {
   return (
-    <SmartBottomSheet
+    <BottomSheet
       ref={ref}
       testID="sections"
       snapPoints={['100%']}
@@ -214,13 +214,13 @@ function SectionSheet({ ref }: DemoProps) {
           <Text style={styles.section}>{section.title}</Text>
         )}
       />
-    </SmartBottomSheet>
+    </BottomSheet>
   );
 }
 
 function FormSheet({ ref }: DemoProps) {
   return (
-    <SmartBottomSheet
+    <BottomSheet
       ref={ref}
       testID="form"
       snapPoints={['60%']}
@@ -236,7 +236,7 @@ function FormSheet({ ref }: DemoProps) {
           />
         ))}
       </SheetScrollView>
-    </SmartBottomSheet>
+    </BottomSheet>
   );
 }
 
@@ -250,7 +250,7 @@ function StretchingHandle() {
 
 function FloatingSheet({ ref }: DemoProps) {
   return (
-    <SmartBottomSheet
+    <BottomSheet
       ref={ref}
       testID="floating"
       snapPoints={[230, 400]}
@@ -270,13 +270,13 @@ function FloatingSheet({ ref }: DemoProps) {
       <View style={styles.content}>
         <Button title="Looks good" onPress={sheetManager.closeTop} />
       </View>
-    </SmartBottomSheet>
+    </BottomSheet>
   );
 }
 
 function NestedSheet({ ref }: DemoProps) {
   return (
-    <SmartBottomSheet
+    <BottomSheet
       ref={ref}
       testID="nested"
       snapPoints={['60%']}
@@ -291,13 +291,13 @@ function NestedSheet({ ref }: DemoProps) {
           title="Open one from the screen"
           onPress={() => sheetManager.open('sibling')}
         />
-        <SmartBottomSheet name="second" header={{ title: 'Second sheet' }}>
+        <BottomSheet name="second" header={{ title: 'Second sheet' }}>
           <View style={styles.content}>
             <Button title="Close all" onPress={sheetManager.closeAll} />
           </View>
-        </SmartBottomSheet>
+        </BottomSheet>
       </View>
-    </SmartBottomSheet>
+    </BottomSheet>
   );
 }
 
@@ -339,7 +339,7 @@ function Card({
 
 function Demos() {
   const insets = useSafeAreaInsets();
-  const refs = useRef<Record<string, SmartBottomSheetRef | null>>({});
+  const refs = useRef<Record<string, BottomSheetRef | null>>({});
   const [persistent, setPersistent] = useState(false);
 
   return (
@@ -372,7 +372,7 @@ function Demos() {
           }}
         />
       ))}
-      <SmartBottomSheet name="sibling" header={{ title: 'From the screen' }}>
+      <BottomSheet name="sibling" header={{ title: 'From the screen' }}>
         <View style={styles.content}>
           <Button
             title="Close the first sheet"
@@ -380,8 +380,8 @@ function Demos() {
           />
           <Button title="Close this sheet" onPress={sheetManager.closeTop} />
         </View>
-      </SmartBottomSheet>
-      <SmartBottomSheet
+      </BottomSheet>
+      <BottomSheet
         modal={false}
         visible={persistent}
         testID="persistent"
@@ -390,7 +390,7 @@ function Demos() {
       >
         <Row title="Morning walk" detail="3:42" />
         <Row title="Slow train" detail="4:10" />
-      </SmartBottomSheet>
+      </BottomSheet>
     </View>
   );
 }

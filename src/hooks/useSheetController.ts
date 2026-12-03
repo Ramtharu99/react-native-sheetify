@@ -4,7 +4,7 @@ import type {
   DismissReason,
   SheetMethods,
   SheetSize,
-  SmartBottomSheetProps,
+  BottomSheetProps,
 } from '../types/bottomSheet.types';
 import type { AnimationConfig } from '../utils/animations';
 import { sheetStack } from '../utils/sheetStack';
@@ -28,7 +28,7 @@ interface Target {
 const CLOSED: Target = { index: CLOSED_INDEX };
 
 interface Options {
-  props: SmartBottomSheetProps;
+  props: BottomSheetProps;
   modal: boolean;
   animationConfig: AnimationConfig;
   /** Snap points as heights, `null` while something is not measured yet. */

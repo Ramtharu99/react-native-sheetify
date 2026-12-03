@@ -22,11 +22,13 @@ import { useSheetGestures } from '../hooks/useSheetGestures';
 import type {
   SheetBackdropRenderProps,
   SheetContextValue,
-  SmartBottomSheetProps,
+  BottomSheetProps,
 } from '../types/bottomSheet.types';
 import type { SheetHeaderRenderProps } from '../types/header.types';
+import { getTheme } from '../utils/appearance';
 import { getAnimationConfig } from '../utils/animations';
 import {
+  hasDefaultWidth,
   resolveOptionalSize,
   splitContainerStyle,
 } from '../utils/measurements';
@@ -48,7 +50,7 @@ interface Measurements {
 
 const UNMEASURED: Measurements = { container: 0, header: null, content: null };
 
-export function SmartBottomSheet(props: SmartBottomSheetProps) {
+export function BottomSheet(props: BottomSheetProps) {
   const {
     ref,
     children,
@@ -64,6 +66,8 @@ export function SmartBottomSheet(props: SmartBottomSheetProps) {
     timingConfig,
     reduceMotion,
   } = props;
+
+  const theme = getTheme(props.appearance);
 
   // --- Geometry -------------------------------------------------------------
 
@@ -85,7 +89,9 @@ export function SmartBottomSheet(props: SmartBottomSheetProps) {
   const bottomOffset = (props.bottomOffset ?? 0) + containerStyles.marginBottom;
   const insets = useSafeArea(props.safeArea);
   // A floating sheet does not reach the home indicator.
-  const bottomInset = bottomOffset > 0 ? 0 : insets.bottom;
+  const inset =
+    bottomOffset > 0 || !hasDefaultWidth(containerStyles) ? 0 : theme.inset;
+  const bottomInset = bottomOffset > 0 ? 0 : Math.max(insets.bottom, inset);
 
   const showHandle = header?.showHandle ?? true;
   const showHeader = headerComponent != null || isHeaderVisible(header);
@@ -121,12 +127,15 @@ export function SmartBottomSheet(props: SmartBottomSheetProps) {
 
   // --- State and animation --------------------------------------------------
 
-  const config = getAnimationConfig({
-    animationType,
-    springConfig,
-    timingConfig,
-    reduceMotion,
-  });
+  const config = getAnimationConfig(
+    {
+      animationType,
+      springConfig,
+      timingConfig,
+      reduceMotion,
+    },
+    theme.spring
+  );
   const animationConfig = useMemo(
     () => config,
     // Compared by value, as configs are usually written inline.
@@ -234,7 +243,8 @@ export function SmartBottomSheet(props: SmartBottomSheetProps) {
             config={props.backdrop}
             component={props.backdropComponent}
             renderProps={backdropProps}
-            points={animation.points}
+            slideHeight={animation.slideHeight}
+            defaultOpacity={theme.backdropOpacity}
             closeOnPress={props.closeOnBackdropPress ?? true}
             closeOnSwipe={props.closeOnBackdropSwipe ?? false}
             testID={props.testID && `${props.testID}-backdrop`}
@@ -247,9 +257,12 @@ export function SmartBottomSheet(props: SmartBottomSheetProps) {
               backgroundComponent={props.backgroundComponent}
               horizontalAlignment={props.horizontalAlignment ?? 'center'}
               position={position}
-              points={animation.points}
+              slideHeight={animation.slideHeight}
               limit={limit}
               bottomOffset={bottomOffset}
+              inset={inset}
+              topRadius={theme.topRadius}
+              bottomRadius={theme.bottomRadius}
               accessibilityLabel={props.accessibilityLabel}
               testID={props.testID}
             >
@@ -266,6 +279,7 @@ export function SmartBottomSheet(props: SmartBottomSheetProps) {
                           component={handleComponent}
                           context={context}
                           style={handleStyle}
+                          theme={theme.handle}
                         />
                       </View>
                     </GestureDetector>
@@ -279,6 +293,7 @@ export function SmartBottomSheet(props: SmartBottomSheetProps) {
                           <BottomSheetHeader
                             config={header ?? {}}
                             renderProps={headerProps}
+                            theme={theme}
                           />
                         )}
                       </View>

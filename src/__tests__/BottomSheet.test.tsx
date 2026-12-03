@@ -6,10 +6,10 @@ import {
   sheetManager,
   SheetFlatList,
   SheetScrollView,
-  SmartBottomSheet,
+  BottomSheet,
   useBottomSheet,
 } from '..';
-import type { SmartBottomSheetProps, SmartBottomSheetRef } from '..';
+import type { BottomSheetProps, BottomSheetRef } from '..';
 import { sheetStack } from '../utils/sheetStack';
 
 const layout = (height: number) => ({
@@ -29,11 +29,11 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-async function setup(props: SmartBottomSheetProps = {}) {
-  const ref = createRef<SmartBottomSheetRef>();
+async function setup(props: BottomSheetProps = {}) {
+  const ref = createRef<BottomSheetRef>();
   const events: string[] = [];
-  const element = (extra: SmartBottomSheetProps = {}) => (
-    <SmartBottomSheet
+  const element = (extra: BottomSheetProps = {}) => (
+    <BottomSheet
       ref={ref}
       testID="sheet"
       snapPoints={['25%', '50%', '90%']}
@@ -46,7 +46,7 @@ async function setup(props: SmartBottomSheetProps = {}) {
       {...extra}
     >
       {props.children ?? <Text>Content</Text>}
-    </SmartBottomSheet>
+    </BottomSheet>
   );
   const view = await render(element());
   const measure = async () => {
@@ -63,7 +63,7 @@ async function setup(props: SmartBottomSheetProps = {}) {
     events,
     measure,
     run,
-    update: async (extra: SmartBottomSheetProps) => {
+    update: async (extra: BottomSheetProps) => {
       await view.rerender(element(extra));
       await flush();
     },
@@ -208,11 +208,11 @@ it('renders scrollables', async () => {
   expect(screen.getByText('In a FlatList')).toBeTruthy();
 });
 
-const Named = ({ name, children, ...props }: SmartBottomSheetProps) => (
-  <SmartBottomSheet {...props} name={name} testID={name} snapPoints={[200]}>
+const Named = ({ name, children, ...props }: BottomSheetProps) => (
+  <BottomSheet {...props} name={name} testID={name} snapPoints={[200]}>
     <Text>Sheet {name}</Text>
     {children}
-  </SmartBottomSheet>
+  </BottomSheet>
 );
 
 async function openNamed(name: string) {

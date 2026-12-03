@@ -5,12 +5,14 @@ import type {
   ViewStyle,
 } from 'react-native';
 import type { SheetContextValue, SheetSlot } from '../types/bottomSheet.types';
+import type { SheetTheme } from '../utils/appearance';
 import { Slot } from './Slot';
 
 interface Props {
   component: SheetSlot<SheetContextValue> | undefined;
   context: SheetContextValue;
   style: StyleProp<ViewStyle>;
+  theme: SheetTheme['handle'];
 }
 
 const ACTIONS = [
@@ -18,7 +20,7 @@ const ACTIONS = [
   { name: 'decrement', label: 'Collapse' },
 ];
 
-export function BottomSheetHandle({ component, context, style }: Props) {
+export function BottomSheetHandle({ component, context, style, theme }: Props) {
   const handleAction = (event: AccessibilityActionEvent) => {
     if (event.nativeEvent.actionName === 'increment') {
       context.expand();
@@ -38,8 +40,20 @@ export function BottomSheetHandle({ component, context, style }: Props) {
       {component ? (
         <Slot content={component} props={context} />
       ) : (
-        <View style={styles.container}>
-          <View style={[styles.indicator, style]} />
+        <View
+          style={[styles.container, { paddingVertical: theme.paddingVertical }]}
+        >
+          <View
+            style={[
+              {
+                width: theme.width,
+                height: theme.height,
+                borderRadius: theme.height / 2,
+                backgroundColor: theme.color,
+              },
+              style,
+            ]}
+          />
         </View>
       )}
     </View>
@@ -49,12 +63,5 @@ export function BottomSheetHandle({ component, context, style }: Props) {
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    paddingVertical: 10,
-  },
-  indicator: {
-    width: 36,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: '#C7C7CC',
   },
 });

@@ -136,6 +136,11 @@ export function resolveOptionalSize(
   return size === undefined ? fallback : resolveSize(size, available);
 }
 
+/** Whether the sheet has the width of the screen, so it can be inset. */
+export function hasDefaultWidth({ frame }: ContainerStyles): boolean {
+  return Object.keys(frame).every((key) => key === 'maxWidth');
+}
+
 interface FrameOptions {
   layoutHeight: number;
   limit: number;

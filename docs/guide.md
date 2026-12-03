@@ -4,6 +4,7 @@
 - [Opening and closing](#opening-and-closing)
 - [Snap points](#snap-points)
 - [Dynamic height](#dynamic-height)
+- [Appearance](#appearance)
 - [Header and handle](#header-and-handle)
 - [Backdrop](#backdrop)
 - [Container](#container)
@@ -35,7 +36,7 @@ A persistent sheet opens on mount, has no backdrop, leaves the screen behind it 
 With a ref:
 
 ```tsx
-const sheetRef = useRef<SmartBottomSheetRef>(null);
+const sheetRef = useRef<BottomSheetRef>(null);
 
 sheetRef.current?.open(); // at initialSnapPoint
 sheetRef.current?.open(1); // at a given snap point
@@ -45,7 +46,7 @@ sheetRef.current?.close();
 With a prop. Update your state in `onClose`, as the user can close the sheet too:
 
 ```tsx
-<SmartBottomSheet visible={visible} onClose={() => setVisible(false)} />
+<BottomSheet visible={visible} onClose={() => setVisible(false)} />
 ```
 
 From inside the sheet, with a hook:
@@ -62,7 +63,7 @@ function Content() {
 Snap points are numbers in points or percentages of the height the sheet is rendered in. The order is up to you, and indexes always refer to the array as you wrote it.
 
 ```tsx
-<SmartBottomSheet snapPoints={[120, '50%', '90%']} initialSnapPoint={1} />
+<BottomSheet snapPoints={[120, '50%', '90%']} initialSnapPoint={1} />
 ```
 
 ```tsx
@@ -79,23 +80,47 @@ After `snapToPosition` the current index is that of the nearest snap point. Thes
 Without `snapPoints` the sheet is as tall as its content and follows it when it changes, up to the height of the screen.
 
 ```tsx
-<SmartBottomSheet>
+<BottomSheet>
   <MyContent />
-</SmartBottomSheet>
+</BottomSheet>
 ```
 
 Use `'content'` to combine it with other snap points:
 
 ```tsx
-<SmartBottomSheet snapPoints={['25%', 'content']} />
+<BottomSheet snapPoints={['25%', 'content']} />
 ```
 
 Content that is measured has to have a height of its own, so do not give it `flex: 1`.
 
+## Appearance
+
+On iOS a sheet looks and moves like the ones of the system:
+
+| iOS          | Look                                                                                    |
+| ------------ | --------------------------------------------------------------------------------------- |
+| 26 and later | Floats with large corners, and attaches to the edges of the screen close to full height |
+| Up to 18     | Attached to the edges, with small corners                                               |
+
+Both have a centered title and a light backdrop. Your own styles and options always win. For the same look as on Android:
+
+```tsx
+<BottomSheet appearance="classic" />
+```
+
+The sheet is opaque. For Liquid Glass, pass the glass view of your choice:
+
+```tsx
+<BottomSheet
+  containerStyle={{ backgroundColor: 'transparent' }}
+  backgroundComponent={<GlassView style={StyleSheet.absoluteFill} />}
+/>
+```
+
 ## Header and handle
 
 ```tsx
-<SmartBottomSheet
+<BottomSheet
   header={{
     title: 'Select location',
     subtitle: 'Nearby',
@@ -112,7 +137,7 @@ Content that is measured has to have a height of its own, so do not give it `fle
 Replace the header completely with an element, or with a function that receives the methods of the sheet:
 
 ```tsx
-<SmartBottomSheet
+<BottomSheet
   headerComponent={({ onClosePress }) => (
     <View style={styles.header}>
       <TextInput value={query} onChangeText={setQuery} />
@@ -133,13 +158,13 @@ function Handle() {
   return <Animated.View style={[styles.handle, style]} />;
 }
 
-<SmartBottomSheet handleComponent={<Handle />} />;
+<BottomSheet handleComponent={<Handle />} />;
 ```
 
 ## Backdrop
 
 ```tsx
-<SmartBottomSheet
+<BottomSheet
   backdrop={{ color: '#1B1464', opacity: 0.7 }}
   closeOnBackdropPress
   closeOnBackdropSwipe
@@ -149,7 +174,7 @@ function Handle() {
 For a blurred backdrop, pass the blur view you already use:
 
 ```tsx
-<SmartBottomSheet
+<BottomSheet
   backdrop={{
     opacity: 0.2,
     blurComponent: <BlurView intensity={30} style={StyleSheet.absoluteFill} />,
@@ -171,7 +196,7 @@ function Backdrop({ animatedIndex, onPress }: SheetBackdropRenderProps) {
   );
 }
 
-<SmartBottomSheet backdropComponent={(props) => <Backdrop {...props} />} />;
+<BottomSheet backdropComponent={(props) => <Backdrop {...props} />} />;
 ```
 
 ## Container
@@ -179,7 +204,7 @@ function Backdrop({ animatedIndex, onPress }: SheetBackdropRenderProps) {
 `containerStyle` styles the sheet itself:
 
 ```tsx
-<SmartBottomSheet
+<BottomSheet
   containerStyle={{
     backgroundColor: '#FFFFFF',
     borderTopLeftRadius: 32,
@@ -196,7 +221,7 @@ Vertical padding and margins have to be numbers. Use `backgroundComponent` for a
 A floating sheet:
 
 ```tsx
-<SmartBottomSheet
+<BottomSheet
   snapPoints={[260]}
   bottomOffset={40}
   containerStyle={{ marginHorizontal: 16, borderRadius: 28 }}
@@ -214,9 +239,9 @@ import {
   SheetSectionList,
 } from 'react-native-sheetify';
 
-<SmartBottomSheet snapPoints={['50%', '90%']}>
+<BottomSheet snapPoints={['50%', '90%']}>
   <SheetFlatList data={items} renderItem={renderItem} />
-</SmartBottomSheet>;
+</BottomSheet>;
 ```
 
 Dragging up expands the sheet until it is at its tallest, and then scrolls. Dragging down scrolls back to the top, and then moves the sheet. Each touch does one or the other: lift your finger to switch.
@@ -235,7 +260,7 @@ A list with `onRefresh` or `refreshControl` keeps the pull down for refreshing. 
 ## Gestures
 
 ```tsx
-<SmartBottomSheet
+<BottomSheet
   enablePanDownToClose
   enableHandlePanning
   enableHeaderPanning
@@ -255,15 +280,15 @@ On release, a flick moves to the next snap point in its direction. A slower drag
 For haptics, call the library of your choice:
 
 ```tsx
-<SmartBottomSheet onHapticFeedback={() => Haptics.selectionAsync()} />
+<BottomSheet onHapticFeedback={() => Haptics.selectionAsync()} />
 ```
 
 ## Animations
 
 ```tsx
-<SmartBottomSheet springConfig={{ damping: 30, stiffness: 250 }} />
+<BottomSheet springConfig={{ damping: 30, stiffness: 250 }} />
 
-<SmartBottomSheet
+<BottomSheet
   animationType="timing"
   timingConfig={{ duration: 300, easing: Easing.out(Easing.exp) }}
 />
@@ -280,7 +305,7 @@ Sheets opened later are placed on top. Give a sheet a `name` to control it from 
 ```tsx
 import { sheetManager } from 'react-native-sheetify';
 
-<SmartBottomSheet name="filters">...</SmartBottomSheet>;
+<BottomSheet name="filters">...</BottomSheet>;
 
 sheetManager.open('filters');
 sheetManager.close('filters');

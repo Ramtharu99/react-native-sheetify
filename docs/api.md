@@ -2,11 +2,11 @@
 
 See the [guide](guide.md) for examples.
 
-## `SmartBottomSheet`
+## `BottomSheet`
 
 | Name                    | Type                                             | Default                                      | Description                                                                                                                 |
 | ----------------------- | ------------------------------------------------ | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `ref`                   | `Ref<SmartBottomSheetRef>`                       |                                              |                                                                                                                             |
+| `ref`                   | `Ref<BottomSheetRef>`                            |                                              |                                                                                                                             |
 | `children`              | `ReactNode`                                      |                                              |                                                                                                                             |
 | `name`                  | `string`                                         |                                              | Registers the sheet with `sheetManager` under this name.                                                                    |
 | `modal`                 | `boolean`                                        | `true`                                       | `true`: covers the screen, with a backdrop. `false`: a persistent sheet that leaves the screen behind it interactive.       |
@@ -16,6 +16,7 @@ See the [guide](guide.md) for examples.
 | `snapPoints`            | `readonly SnapPoint[]`                           |                                              | Resting heights. Indexes used throughout the API refer to this array. Without it the sheet takes the height of its content. |
 | `initialSnapPoint`      | `number`                                         | `0`                                          |                                                                                                                             |
 | `enableDynamicSizing`   | `boolean`                                        | true when `snapPoints` is not set            | Adds the content height as the last snap point.                                                                             |
+| `appearance`            | `'system' \| 'classic'`                          | `'system'`                                   | `system` looks and moves like the sheets of iOS itself on iOS. `classic` is the same on every platform.                     |
 | `header`                | `SheetHeaderConfig`                              |                                              | Options for the built-in header.                                                                                            |
 | `headerComponent`       | `SheetSlot<SheetHeaderRenderProps>`              |                                              | Replaces the built-in header.                                                                                               |
 | `handleComponent`       | `SheetSlot<SheetContextValue>`                   |                                              | Replaces the drag indicator.                                                                                                |
@@ -53,30 +54,30 @@ See the [guide](guide.md) for examples.
 
 ### `header`
 
-| Name                            | Type                                | Default   | Description                                                                                                                                 |
-| ------------------------------- | ----------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `visible`                       | `boolean`                           |           | Show or hide the header. By default it is shown as soon as it has something to display (a title, subtitle, side component or close button). |
-| `title`                         | `ReactNode`                         |           |                                                                                                                                             |
-| `subtitle`                      | `ReactNode`                         |           |                                                                                                                                             |
-| `leftComponent`                 | `ReactNode`                         |           |                                                                                                                                             |
-| `rightComponent`                | `ReactNode`                         |           | Rendered before the close button when both are present.                                                                                     |
-| `showCloseButton`               | `boolean`                           | `false`   |                                                                                                                                             |
-| `closeButtonComponent`          | `SheetSlot<SheetHeaderRenderProps>` |           | Replaces the default close button.                                                                                                          |
-| `closeButtonAccessibilityLabel` | `string`                            | `'Close'` |                                                                                                                                             |
-| `showHandle`                    | `boolean`                           | `true`    | Show the drag indicator.                                                                                                                    |
-| `align`                         | `'left' \| 'center'`                | `'left'`  |                                                                                                                                             |
-| `height`                        | `number`                            |           |                                                                                                                                             |
-| `backgroundColor`               | `ColorValue`                        |           |                                                                                                                                             |
-| `style`                         | `StyleProp<ViewStyle>`              |           | Padding, margin, border, shadow, radius and anything else.                                                                                  |
-| `titleStyle`                    | `StyleProp<TextStyle>`              |           |                                                                                                                                             |
-| `subtitleStyle`                 | `StyleProp<TextStyle>`              |           |                                                                                                                                             |
+| Name                            | Type                                | Default                     | Description                                                                                                                                 |
+| ------------------------------- | ----------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `visible`                       | `boolean`                           |                             | Show or hide the header. By default it is shown as soon as it has something to display (a title, subtitle, side component or close button). |
+| `title`                         | `ReactNode`                         |                             |                                                                                                                                             |
+| `subtitle`                      | `ReactNode`                         |                             |                                                                                                                                             |
+| `leftComponent`                 | `ReactNode`                         |                             |                                                                                                                                             |
+| `rightComponent`                | `ReactNode`                         |                             | Rendered before the close button when both are present.                                                                                     |
+| `showCloseButton`               | `boolean`                           | `false`                     |                                                                                                                                             |
+| `closeButtonComponent`          | `SheetSlot<SheetHeaderRenderProps>` |                             | Replaces the default close button.                                                                                                          |
+| `closeButtonAccessibilityLabel` | `string`                            | `'Close'`                   |                                                                                                                                             |
+| `showHandle`                    | `boolean`                           | `true`                      | Show the drag indicator.                                                                                                                    |
+| `align`                         | `'left' \| 'center'`                | `'left'`, `'center'` on iOS |                                                                                                                                             |
+| `height`                        | `number`                            |                             |                                                                                                                                             |
+| `backgroundColor`               | `ColorValue`                        |                             |                                                                                                                                             |
+| `style`                         | `StyleProp<ViewStyle>`              |                             | Padding, margin, border, shadow, radius and anything else.                                                                                  |
+| `titleStyle`                    | `StyleProp<TextStyle>`              |                             |                                                                                                                                             |
+| `subtitleStyle`                 | `StyleProp<TextStyle>`              |                             |                                                                                                                                             |
 
 ### `backdrop`
 
 | Name                 | Type                   | Default                | Description                                                                                                                                         |
 | -------------------- | ---------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `color`              | `ColorValue`           | `'#000000'`            |                                                                                                                                                     |
-| `opacity`            | `number`               | `0.5`                  | Opacity once the lowest snap point is reached.                                                                                                      |
+| `opacity`            | `number`               | `0.5`, `0.2` on iOS    | Opacity once the lowest snap point is reached.                                                                                                      |
 | `blurComponent`      | `ReactElement`         |                        | Rendered behind the color and faded with it. Pass the blur view of your choice, e.g. `<BlurView intensity={30} style={StyleSheet.absoluteFill} />`. |
 | `style`              | `StyleProp<ViewStyle>` |                        |                                                                                                                                                     |
 | `accessibilityLabel` | `string`               | `'Close bottom sheet'` |                                                                                                                                                     |
@@ -93,12 +94,12 @@ See the [guide](guide.md) for examples.
 
 ### `springConfig`
 
-| Name                | Type      | Default | Description                                       |
-| ------------------- | --------- | ------- | ------------------------------------------------- |
-| `damping`           | `number`  | `38`    |                                                   |
-| `stiffness`         | `number`  | `320`   |                                                   |
-| `mass`              | `number`  | `1`     |                                                   |
-| `overshootClamping` | `boolean` | `false` | Prevents the sheet from bouncing past its target. |
+| Name                | Type      | Default             | Description                                       |
+| ------------------- | --------- | ------------------- | ------------------------------------------------- |
+| `damping`           | `number`  | `38`, `41` on iOS   |                                                   |
+| `stiffness`         | `number`  | `320`, `425` on iOS |                                                   |
+| `mass`              | `number`  | `1`                 |                                                   |
+| `overshootClamping` | `boolean` | `false`             | Prevents the sheet from bouncing past its target. |
 
 ### `timingConfig`
 
