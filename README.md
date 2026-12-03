@@ -2,9 +2,16 @@
 
 A customizable bottom sheet for React Native and Expo. Gestures and animations run on the UI thread, and every visible part can be replaced.
 
-<p align="center">
-  <img src="docs/assets/preview.gif" alt="Opening, dragging, scrolling and stacking sheets in the example app" width="300" />
-</p>
+<table align="center">
+  <tr>
+    <th>iOS</th>
+    <th>Android</th>
+  </tr>
+  <tr>
+    <td><img src="docs/assets/preview-ios.gif" alt="Opening, resizing, scrolling and stacking sheets in the example app on iOS" width="300" /></td>
+    <td><img src="docs/assets/preview.gif" alt="Opening, dragging, scrolling and stacking sheets in the example app on Android" width="300" /></td>
+  </tr>
+</table>
 
 ## Features
 
@@ -18,7 +25,13 @@ A customizable bottom sheet for React Native and Expo. Gestures and animations r
 - **Several ways to control it**: a ref, a prop, a hook, or by name from anywhere
 - **TypeScript**: types for every prop, method and event
 
-![Snap points, dynamic height, a list with search, a floating sheet and nested sheets](docs/assets/screenshots.png)
+**iOS**
+
+![Snap points, dynamic height, a list with search, a floating sheet and nested sheets on iOS](docs/assets/screenshots-ios.png)
+
+**Android**
+
+![Snap points, dynamic height, a list with search, a floating sheet and nested sheets on Android](docs/assets/screenshots.png)
 
 ## Requirements
 
