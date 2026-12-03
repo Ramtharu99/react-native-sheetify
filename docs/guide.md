@@ -10,7 +10,6 @@
 - [Lists and scrolling](#lists-and-scrolling)
 - [Gestures](#gestures)
 - [Animations](#animations)
-- [Keyboard](#keyboard)
 - [Multiple and nested sheets](#multiple-and-nested-sheets)
 - [Events](#events)
 - [Accessibility](#accessibility)
@@ -274,16 +273,6 @@ The sheet moves without animation when the user has reduced motion turned on. Ov
 
 `animatedIndex` and `animatedPosition` from `useBottomSheet` are shared values you can animate your own content with.
 
-## Keyboard
-
-| `keyboardBehavior`      | When an input in the sheet is focused                          |
-| ----------------------- | -------------------------------------------------------------- |
-| `interactive` (default) | The sheet moves up, and gets shorter if there is no room       |
-| `extend`                | The sheet moves to its tallest snap point, and back afterwards |
-| `none`                  | Nothing                                                        |
-
-Put inputs in a `SheetScrollView` to have the focused one scrolled into view. Dragging the sheet dismisses the keyboard, unless `dismissKeyboardOnDrag` is `false`.
-
 ## Multiple and nested sheets
 
 Sheets opened later are placed on top. Give a sheet a `name` to control it from anywhere, also outside of components:
@@ -301,6 +290,8 @@ sheetManager.closeAll();
 
 A sheet can be declared inside another one. It is displayed above its parent, and is removed together with it.
 
+Sheets that are open at the same time share one native modal, which belongs to the sheet that opened first. See [troubleshooting](troubleshooting.md) if a context is missing in a sheet on top.
+
 ## Events
 
 | Event       | When                                                                                                    |
@@ -315,4 +306,4 @@ Each is called once per occurrence, in this order. A sheet that is closed before
 
 ## Accessibility
 
-A modal sheet keeps VoiceOver focus inside of it. TalkBack needs the `SmartBottomSheetProvider` for that. The handle can be adjusted to expand and collapse the sheet, and the escape gesture on iOS closes it.
+A modal sheet keeps the focus of VoiceOver and TalkBack inside of it. The handle can be adjusted to expand and collapse the sheet, and the escape gesture on iOS closes it.

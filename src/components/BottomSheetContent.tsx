@@ -13,15 +13,11 @@ interface Props {
   /** Whether the sheet takes the height of its content. */
   isDynamic: boolean;
   layoutHeight: SharedValue<number>;
-  /** Worklet. Height added to the sheet while the keyboard is open. */
-  keyboardHeight: SharedValue<number>;
-  liftsWithKeyboard: boolean;
   bottomInset: number;
   limit: number;
   headerHeight: number;
   paddingVertical: number;
   onMeasure: (height: number) => void;
-  onFocus: () => void;
 }
 
 export function BottomSheetContent({
@@ -29,25 +25,19 @@ export function BottomSheetContent({
   style,
   isDynamic,
   layoutHeight,
-  keyboardHeight,
-  liftsWithKeyboard,
   bottomInset,
   limit,
   headerHeight,
   paddingVertical,
   onMeasure,
-  onFocus,
 }: Props) {
   const heightStyle = useAnimatedStyle(() => ({
     height: getContentHeight({
       layoutHeight: layoutHeight.value,
-      lift: liftsWithKeyboard
-        ? Math.max(0, keyboardHeight.value - bottomInset)
-        : 0,
       limit,
       headerHeight,
       paddingVertical,
-      bottomSpace: Math.max(keyboardHeight.value, bottomInset),
+      bottomInset,
     }),
   }));
 
@@ -59,11 +49,10 @@ export function BottomSheetContent({
       limit > 0
         ? getContentHeight({
             layoutHeight: limit,
-            lift: 0,
             limit,
             headerHeight,
             paddingVertical,
-            bottomSpace: Math.max(keyboardHeight.value, bottomInset),
+            bottomInset,
           })
         : UNCONSTRAINED,
   }));
@@ -74,7 +63,6 @@ export function BottomSheetContent({
   return (
     <Animated.View
       style={[isDynamic ? styles.dynamicClip : styles.clip, heightStyle]}
-      onFocus={onFocus}
     >
       {isDynamic ? (
         <Animated.View

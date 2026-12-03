@@ -5,6 +5,7 @@ interface OpenSheet {
   order: number;
   modal: boolean;
   close: () => void;
+  onBackPress: () => void;
 }
 
 const named = new Map<string, SheetMethods>();
@@ -39,8 +40,12 @@ export const sheetStack = {
       update(openSheets.filter((sheet) => sheet.id !== id));
     }
   },
-  hasModal() {
-    return openSheets.some(({ modal }) => modal);
+  /** Passes the Android back button on to the modal sheet on top. */
+  pressBack() {
+    openSheets
+      .filter(({ modal }) => modal)
+      .pop()
+      ?.onBackPress();
   },
   /** Whether a modal sheet is stacked on top of the one with this order. */
   isCovered(order: number) {

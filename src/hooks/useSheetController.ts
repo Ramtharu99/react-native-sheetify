@@ -1,5 +1,4 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Keyboard } from 'react-native';
 import { scheduleOnUI } from 'react-native-worklets';
 import type {
   DismissReason,
@@ -75,6 +74,7 @@ export function useSheetController({
       order: stackOrder.current,
       modal,
       close: methods.close,
+      onBackPress: handleBackPress,
     })
   );
 
@@ -89,7 +89,6 @@ export function useSheetController({
     if (index === CLOSED_INDEX) {
       setIsClosing(true);
       sheetStack.remove(id);
-      Keyboard.dismiss();
     } else if (isMounted.current) {
       // Also covers a sheet that was closing when the user caught it.
       setIsClosing(false);
@@ -200,6 +199,12 @@ export function useSheetController({
   });
 
   const close = useEvent(() => requestClose());
+
+  const handleBackPress = useEvent(() => {
+    if (props.closeOnBackPress !== false) {
+      requestClose('backButton');
+    }
+  });
 
   /** Runs when the sheet is open, as the other methods do not open it. */
   const snapToIndex = useEvent((index: number) => {

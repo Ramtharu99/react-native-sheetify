@@ -22,7 +22,6 @@ interface Options {
   enableContentPanning: boolean;
   isTouchingScrollable: SharedValue<boolean>;
   activeScrollOffset: SharedValue<number>;
-  onDragStart: () => void;
   onSnap: () => void;
 }
 
@@ -44,7 +43,6 @@ export function useSheetGestures({
   enableContentPanning,
   isTouchingScrollable,
   activeScrollOffset,
-  onDragStart,
   onSnap,
 }: Options): SheetGestures {
   const touchX = useSharedValue(0);
@@ -114,7 +112,6 @@ export function useSheetGestures({
           grab();
           startPosition.value = position.value;
           startTranslation.value = event.translationY;
-          scheduleOnRN(onDragStart);
         })
         .onUpdate((event) => {
           'worklet';
@@ -173,7 +170,6 @@ export function useSheetGestures({
     enableContentPanning,
     isTouchingScrollable,
     activeScrollOffset,
-    onDragStart,
     onSnap,
     touchX,
     touchY,

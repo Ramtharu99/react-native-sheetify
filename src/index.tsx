@@ -1,5 +1,4 @@
 export { SmartBottomSheet } from './components/SmartBottomSheet';
-export { SmartBottomSheetProvider } from './components/SmartBottomSheetProvider';
 export {
   createSheetScrollable,
   SheetFlatList,
@@ -16,7 +15,6 @@ export type {
   SheetBackdropRenderProps,
   SheetContextValue,
   SheetGestureConfig,
-  SheetKeyboardBehavior,
   SheetMethods,
   SheetSize,
   SheetSlot,

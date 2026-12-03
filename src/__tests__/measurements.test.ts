@@ -19,12 +19,14 @@ it('splits the container style over the views of the sheet', () => {
   });
 });
 
-it('only shrinks the content for the keyboard when there is no room', () => {
-  const frame = { limit: 700, headerHeight: 50, paddingVertical: 0 };
-  const closed = { ...frame, layoutHeight: 400, lift: 0, bottomSpace: 20 };
-  expect(getContentHeight(closed)).toBe(330);
-  // 300 of keyboard, of which 20 was already taken by the safe area.
-  const open = { ...closed, lift: 280, bottomSpace: 300 };
-  expect(getContentHeight(open)).toBe(330);
-  expect(getContentHeight({ ...open, layoutHeight: 600 })).toBe(350);
+it('gives the content what is left of the sheet', () => {
+  const frame = {
+    limit: 700,
+    headerHeight: 50,
+    paddingVertical: 10,
+    bottomInset: 20,
+  };
+  expect(getContentHeight({ ...frame, layoutHeight: 400 })).toBe(320);
+  expect(getContentHeight({ ...frame, layoutHeight: 900 })).toBe(620);
+  expect(getContentHeight({ ...frame, layoutHeight: 60 })).toBe(0);
 });

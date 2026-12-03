@@ -41,8 +41,6 @@ See the [guide](guide.md) for examples.
 | `springConfig`          | `SheetSpringConfig`                              |                                              |                                                                                                                             |
 | `timingConfig`          | `SheetTimingConfig`                              |                                              |                                                                                                                             |
 | `reduceMotion`          | `'system' \| 'always' \| 'never'`                | `'system'`                                   | `'system'` follows the accessibility setting.                                                                               |
-| `keyboardBehavior`      | `SheetKeyboardBehavior`                          | `'interactive'`                              | `interactive` lifts the sheet with the keyboard, `extend` moves it to its tallest snap point, `none` ignores the keyboard.  |
-| `dismissKeyboardOnDrag` | `boolean`                                        | `true`                                       | Dismiss the keyboard when a drag starts.                                                                                    |
 | `closeOnBackPress`      | `boolean`                                        | `true`                                       | Close with the Android back button. Modal sheets only.                                                                      |
 | `onHapticFeedback`      | `() => void`                                     |                                              | Called when a drag is released towards another snap point.                                                                  |
 | `onOpen`                | `() => void`                                     |                                              | Called once the sheet has finished opening.                                                                                 |
@@ -147,13 +145,12 @@ For components inside a sheet. Returns the methods above and:
 | Name               | Type                  | Description                                                             |
 | ------------------ | --------------------- | ----------------------------------------------------------------------- |
 | `animatedIndex`    | `SharedValue<number>` | Fractional index: `0.5` is halfway between points 0 and 1, `-1` closed. |
-| `animatedPosition` | `SharedValue<number>` | Height of the sheet in points, without the keyboard offset.             |
+| `animatedPosition` | `SharedValue<number>` | Height of the sheet in points.                                          |
 
 ## Other exports
 
 | Name                                                   | Description                                                                       |
 | ------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| `SmartBottomSheetProvider`                             | Displays modal sheets above everything it wraps                                   |
 | `SheetScrollView`, `SheetFlatList`, `SheetSectionList` | Scrollables for use inside a sheet                                                |
 | `createSheetScrollable(Component)`                     | Makes another scrollable work inside a sheet                                      |
 | `sheetManager`                                         | `open(name, index?)`, `close(name)`, `closeTop()`, `closeAll()`, `getOpenCount()` |

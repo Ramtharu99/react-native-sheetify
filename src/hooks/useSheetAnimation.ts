@@ -20,7 +20,7 @@ export interface MoveOptions {
 }
 
 export interface SheetAnimation {
-  /** Height of the sheet, without the keyboard offset. */
+  /** Height of the sheet. */
   position: SharedValue<number>;
   animatedIndex: SharedValue<number>;
   points: SharedValue<number[]>;

@@ -40,7 +40,7 @@ export interface SmartBottomSheetRef extends SheetMethods {
 export interface SheetAnimatedState {
   /** Fractional index: `0.5` is halfway between points 0 and 1, `-1` closed. */
   animatedIndex: SharedValue<number>;
-  /** Height of the sheet in points, without the keyboard offset. */
+  /** Height of the sheet in points. */
   animatedPosition: SharedValue<number>;
 }
 
@@ -99,8 +99,6 @@ export interface SheetGestureConfig {
   /** Let the sheet stretch slightly past its limits. @default true */
   enableOverDrag?: boolean;
 }
-
-export type SheetKeyboardBehavior = 'interactive' | 'extend' | 'none';
 
 export interface SmartBottomSheetProps {
   ref?: Ref<SmartBottomSheetRef>;
@@ -186,14 +184,6 @@ export interface SmartBottomSheetProps {
   timingConfig?: SheetTimingConfig;
   /** `'system'` follows the accessibility setting. @default 'system' */
   reduceMotion?: 'system' | 'always' | 'never';
-
-  /**
-   * `interactive` lifts the sheet with the keyboard, `extend` moves it to its
-   * tallest snap point, `none` ignores the keyboard. @default 'interactive'
-   */
-  keyboardBehavior?: SheetKeyboardBehavior;
-  /** Dismiss the keyboard when a drag starts. @default true */
-  dismissKeyboardOnDrag?: boolean;
 
   /** Close with the Android back button. Modal sheets only. @default true */
   closeOnBackPress?: boolean;

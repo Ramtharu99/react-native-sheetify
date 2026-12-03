@@ -7,10 +7,10 @@ import {
   SheetFlatList,
   SheetScrollView,
   SmartBottomSheet,
-  SmartBottomSheetProvider,
   useBottomSheet,
 } from '..';
 import type { SmartBottomSheetProps, SmartBottomSheetRef } from '..';
+import { sheetStack } from '../utils/sheetStack';
 
 const layout = (height: number) => ({
   nativeEvent: { layout: { x: 0, y: 0, width: 400, height } },
@@ -208,33 +208,107 @@ it('renders scrollables', async () => {
   expect(screen.getByText('In a FlatList')).toBeTruthy();
 });
 
-it('manages several named sheets inside a provider', async () => {
-  await render(
-    <SmartBottomSheetProvider>
-      <SmartBottomSheet name="a" testID="a" snapPoints={[200]}>
-        <Text>Sheet A</Text>
-        <SmartBottomSheet name="b" testID="b" snapPoints={[200]}>
-          <Text>Sheet B</Text>
-        </SmartBottomSheet>
-      </SmartBottomSheet>
-    </SmartBottomSheetProvider>
+const Named = ({ name, children, ...props }: SmartBottomSheetProps) => (
+  <SmartBottomSheet {...props} name={name} testID={name} snapPoints={[200]}>
+    <Text>Sheet {name}</Text>
+    {children}
+  </SmartBottomSheet>
+);
+
+async function openNamed(name: string) {
+  await act(async () => sheetManager.open(name));
+  await fireEvent(
+    screen.getByTestId(`${name}-container`, { includeHiddenElements: true }),
+    'layout',
+    layout(800)
   );
-  for (const name of ['a', 'b']) {
-    await act(async () => sheetManager.open(name));
-    await fireEvent(
-      screen.getByTestId(`${name}-container`, { includeHiddenElements: true }),
-      'layout',
-      layout(800)
-    );
-    await flush();
-  }
+  await flush();
+}
+
+const closeNamed = async (name: string) => {
+  await act(async () => sheetManager.close(name));
+  await flush();
+};
+
+/** What Android does, which sends the button to the modal. */
+const pressBack = async () => {
+  await act(async () => sheetStack.pressBack());
+  await flush();
+};
+
+it('manages nested sheets', async () => {
+  await render(
+    <Named name="a">
+      <Named name="b" />
+    </Named>
+  );
+  await openNamed('a');
+  await openNamed('b');
   expect(sheetManager.getOpenCount()).toBe(2);
   await act(async () => sheetManager.closeTop());
   await flush();
-  expect(screen.queryByText('Sheet B')).toBeNull();
-  expect(screen.getByText('Sheet A')).toBeTruthy();
+  expect(screen.queryByText('Sheet b')).toBeNull();
+  expect(screen.getByText('Sheet a')).toBeTruthy();
   await act(async () => sheetManager.closeAll());
   await flush();
-  expect(screen.queryByText('Sheet A')).toBeNull();
+  expect(screen.queryByText('Sheet a')).toBeNull();
   expect(sheetManager.getOpenCount()).toBe(0);
+});
+
+it('keeps a sheet open when the one it was opened on top of closes', async () => {
+  const view = await render(
+    <>
+      <Named key="a" name="a" />
+      <Named key="b" name="b" />
+    </>
+  );
+  await openNamed('a');
+  await openNamed('b');
+  await closeNamed('a');
+  expect(screen.queryByText('Sheet a')).toBeNull();
+  expect(screen.getByText('Sheet b')).toBeTruthy();
+
+  // Opening it again puts it on top.
+  await openNamed('a');
+  await closeNamed('a');
+  expect(screen.getByText('Sheet b')).toBeTruthy();
+
+  // The modal belongs to the first sheet, which now disappears completely.
+  await view.rerender(
+    <>
+      <Named key="b" name="b" />
+    </>
+  );
+  await flush();
+  expect(screen.getByText('Sheet b')).toBeTruthy();
+  await closeNamed('b');
+  expect(screen.queryByText('Sheet b')).toBeNull();
+});
+
+it('opens a sheet from the onClose of another one', async () => {
+  await render(
+    <>
+      <Named name="a" onClose={() => sheetManager.open('b')} />
+      <Named name="b" />
+    </>
+  );
+  await openNamed('a');
+  await closeNamed('a');
+  expect(screen.queryByText('Sheet a')).toBeNull();
+  expect(screen.getByText('Sheet b')).toBeTruthy();
+});
+
+it('closes the sheet on top with the back button', async () => {
+  await render(
+    <>
+      <Named name="a" closeOnBackPress={false} />
+      <Named name="b" />
+    </>
+  );
+  await openNamed('a');
+  await openNamed('b');
+  await pressBack();
+  expect(screen.queryByText('Sheet b')).toBeNull();
+  await pressBack();
+  expect(screen.getByText('Sheet a')).toBeTruthy();
 });

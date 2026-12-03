@@ -1,14 +1,12 @@
 import {
   useCallback,
-  useEffect,
   useImperativeHandle,
   useMemo,
-  useRef,
   useState,
   useSyncExternalStore,
 } from 'react';
-import { BackHandler, Keyboard, StyleSheet, View } from 'react-native';
-import type { HostInstance, LayoutChangeEvent } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import type { LayoutChangeEvent } from 'react-native';
 import {
   GestureDetector,
   GestureHandlerRootView,
@@ -18,10 +16,9 @@ import { DEFAULT_Z_INDEX } from '../constants/defaults';
 import { SheetContext, SheetScrollContext } from '../hooks/useBottomSheet';
 import type { SheetScrollContextValue } from '../hooks/useBottomSheet';
 import { useEvent } from '../hooks/useEvent';
-import { useSafeArea } from '../hooks/useSafeArea';
+import { InsetsReporter, useSafeArea } from '../hooks/useSafeArea';
 import { useSheetController } from '../hooks/useSheetController';
 import { useSheetGestures } from '../hooks/useSheetGestures';
-import { useSheetKeyboard } from '../hooks/useSheetKeyboard';
 import type {
   SheetBackdropRenderProps,
   SheetContextValue,
@@ -40,7 +37,7 @@ import { BottomSheetContainer } from './BottomSheetContainer';
 import { BottomSheetContent } from './BottomSheetContent';
 import { BottomSheetHandle } from './BottomSheetHandle';
 import { BottomSheetHeader, isHeaderVisible } from './BottomSheetHeader';
-import { PortalProvider, SheetPortal } from './SheetPortal';
+import { SheetModal } from './SheetModal';
 import { Slot } from './Slot';
 
 interface Measurements {
@@ -62,8 +59,6 @@ export function SmartBottomSheet(props: SmartBottomSheetProps) {
     handleStyle,
     enableBackdrop = modal,
     enablePanDownToClose = modal,
-    closeOnBackPress = true,
-    keyboardBehavior = 'interactive',
     animationType,
     springConfig,
     timingConfig,
@@ -177,48 +172,10 @@ export function SmartBottomSheet(props: SmartBottomSheetProps) {
     [context, requestClose]
   );
 
-  // --- Keyboard -------------------------------------------------------------
-
-  const containerRef = useRef<HostInstance | null>(null);
-  const indexBeforeKeyboard = useRef<number | null>(null);
-  const focusListeners = useRef(new Set<() => void>());
-  const notifyFocus = useCallback(
-    () => focusListeners.current.forEach((listener) => listener()),
-    []
-  );
-  const keyboard = useSheetKeyboard({
-    enabled: isMounted && keyboardBehavior !== 'none',
-    modal,
-    bottomOffset,
-    containerRef,
-    onShow: () => {
-      if (keyboardBehavior === 'extend') {
-        indexBeforeKeyboard.current = getCurrentIndex();
-        methods.expand();
-      }
-      notifyFocus();
-    },
-    onHide: () => {
-      const index = indexBeforeKeyboard.current;
-      indexBeforeKeyboard.current = null;
-      if (index !== null && index >= 0) {
-        methods.snapToIndex(index);
-      }
-    },
-  });
-  const liftsWithKeyboard = keyboardBehavior === 'interactive';
-
   // --- Gestures -------------------------------------------------------------
 
   const isTouchingScrollable = useSharedValue(false);
   const activeScrollOffset = useSharedValue(0);
-  const handleDragStart = useEvent(() => {
-    // The user takes over, so there is no position to go back to.
-    indexBeforeKeyboard.current = null;
-    if (props.dismissKeyboardOnDrag !== false) {
-      Keyboard.dismiss();
-    }
-  });
   const handleSnap = useEvent(() => props.onHapticFeedback?.());
   const gestures = useSheetGestures({
     animation,
@@ -229,7 +186,6 @@ export function SmartBottomSheet(props: SmartBottomSheetProps) {
     enableContentPanning: props.enableContentPanning ?? true,
     isTouchingScrollable,
     activeScrollOffset,
-    onDragStart: handleDragStart,
     onSnap: handleSnap,
   });
 
@@ -238,35 +194,11 @@ export function SmartBottomSheet(props: SmartBottomSheetProps) {
       contentGesture: gestures.content,
       isTouchingScrollable,
       activeScrollOffset,
-      subscribeToInputFocus: (listener) => {
-        const listeners = focusListeners.current;
-        listeners.add(listener);
-        return () => {
-          listeners.delete(listener);
-        };
-      },
     }),
     [gestures.content, isTouchingScrollable, activeScrollOffset]
   );
 
-  // --- Back button and accessibility ----------------------------------------
-
-  useEffect(() => {
-    if (!isMounted || !modal || isClosing) {
-      return;
-    }
-    // The sheet that subscribed last is asked first, which is the top one.
-    const subscription = BackHandler.addEventListener(
-      'hardwareBackPress',
-      () => {
-        if (closeOnBackPress) {
-          requestClose('backButton');
-        }
-        return true;
-      }
-    );
-    return () => subscription.remove();
-  }, [isMounted, modal, isClosing, closeOnBackPress, requestClose]);
+  // --- Accessibility --------------------------------------------------------
 
   const isCovered = useSyncExternalStore(
     sheetStack.subscribe,
@@ -274,126 +206,110 @@ export function SmartBottomSheet(props: SmartBottomSheetProps) {
     () => false
   );
 
-  if (!isMounted) {
-    return null;
-  }
-
-  return (
-    <SheetPortal enabled={modal}>
-      <GestureHandlerRootView
-        style={[
-          styles.overlay,
-          { zIndex: (props.zIndex ?? DEFAULT_Z_INDEX) + order },
-        ]}
-        pointerEvents={isClosing ? 'none' : 'box-none'}
-        accessibilityViewIsModal={modal && !isClosing}
-        importantForAccessibility={isCovered ? 'no-hide-descendants' : 'auto'}
-        onAccessibilityEscape={
-          modal ? () => requestClose('accessibility') : undefined
+  const sheet = isMounted && (
+    <GestureHandlerRootView
+      style={[
+        styles.overlay,
+        { zIndex: (props.zIndex ?? DEFAULT_Z_INDEX) + order },
+      ]}
+      pointerEvents={isClosing ? 'none' : 'box-none'}
+      accessibilityViewIsModal={modal && !isClosing}
+      importantForAccessibility={isCovered ? 'no-hide-descendants' : 'auto'}
+      onAccessibilityEscape={
+        modal ? () => requestClose('accessibility') : undefined
+      }
+    >
+      <InsetsReporter onChange={insets.onInsetsChange} />
+      <View
+        testID={props.testID && `${props.testID}-container`}
+        collapsable={false}
+        style={StyleSheet.absoluteFill}
+        pointerEvents="box-none"
+        onLayout={(event: LayoutChangeEvent) =>
+          measure('container', event.nativeEvent.layout.height)
         }
       >
-        {/* Nested sheets are rendered above this one, not inside of it. */}
-        <PortalProvider>
-          <View
-            ref={containerRef}
-            testID={props.testID && `${props.testID}-container`}
-            collapsable={false}
-            style={StyleSheet.absoluteFill}
-            pointerEvents="box-none"
-            onLayout={(event: LayoutChangeEvent) =>
-              measure('container', event.nativeEvent.layout.height)
-            }
-          >
-            {enableBackdrop && (
-              <BottomSheetBackdrop
-                config={props.backdrop}
-                component={props.backdropComponent}
-                renderProps={backdropProps}
-                points={animation.points}
-                closeOnPress={props.closeOnBackdropPress ?? true}
-                closeOnSwipe={props.closeOnBackdropSwipe ?? false}
-                testID={props.testID && `${props.testID}-backdrop`}
-              />
-            )}
-            <SheetContext.Provider value={context}>
-              <SheetScrollContext.Provider value={scrollContext}>
-                <BottomSheetContainer
-                  styles={containerStyles}
-                  backgroundComponent={props.backgroundComponent}
-                  horizontalAlignment={props.horizontalAlignment ?? 'center'}
-                  position={position}
-                  points={animation.points}
-                  keyboardHeight={keyboard.height}
-                  liftsWithKeyboard={liftsWithKeyboard}
-                  limit={limit}
-                  bottomInset={bottomInset}
-                  bottomOffset={bottomOffset}
-                  accessibilityLabel={props.accessibilityLabel}
-                  testID={props.testID}
+        {enableBackdrop && (
+          <BottomSheetBackdrop
+            config={props.backdrop}
+            component={props.backdropComponent}
+            renderProps={backdropProps}
+            points={animation.points}
+            closeOnPress={props.closeOnBackdropPress ?? true}
+            closeOnSwipe={props.closeOnBackdropSwipe ?? false}
+            testID={props.testID && `${props.testID}-backdrop`}
+          />
+        )}
+        <SheetContext.Provider value={context}>
+          <SheetScrollContext.Provider value={scrollContext}>
+            <BottomSheetContainer
+              styles={containerStyles}
+              backgroundComponent={props.backgroundComponent}
+              horizontalAlignment={props.horizontalAlignment ?? 'center'}
+              position={position}
+              points={animation.points}
+              limit={limit}
+              bottomOffset={bottomOffset}
+              accessibilityLabel={props.accessibilityLabel}
+              testID={props.testID}
+            >
+              {(showHandle || showHeader) && (
+                <View
+                  onLayout={(event: LayoutChangeEvent) =>
+                    measure('header', event.nativeEvent.layout.height)
+                  }
                 >
-                  {(showHandle || showHeader) && (
-                    <View
-                      onLayout={(event: LayoutChangeEvent) =>
-                        measure('header', event.nativeEvent.layout.height)
-                      }
-                    >
-                      {showHandle && (
-                        <GestureDetector gesture={gestures.handle}>
-                          <View collapsable={false}>
-                            <BottomSheetHandle
-                              component={handleComponent}
-                              context={context}
-                              style={handleStyle}
-                            />
-                          </View>
-                        </GestureDetector>
-                      )}
-                      {showHeader && (
-                        <GestureDetector gesture={gestures.header}>
-                          <View collapsable={false}>
-                            {headerComponent ? (
-                              <Slot
-                                content={headerComponent}
-                                props={headerProps}
-                              />
-                            ) : (
-                              <BottomSheetHeader
-                                config={header ?? {}}
-                                renderProps={headerProps}
-                              />
-                            )}
-                          </View>
-                        </GestureDetector>
-                      )}
-                    </View>
+                  {showHandle && (
+                    <GestureDetector gesture={gestures.handle}>
+                      <View collapsable={false}>
+                        <BottomSheetHandle
+                          component={handleComponent}
+                          context={context}
+                          style={handleStyle}
+                        />
+                      </View>
+                    </GestureDetector>
                   )}
-                  <GestureDetector gesture={gestures.content}>
-                    <View collapsable={false}>
-                      <BottomSheetContent
-                        style={props.contentContainerStyle}
-                        isDynamic={isDynamic}
-                        layoutHeight={animation.layoutHeight}
-                        keyboardHeight={keyboard.targetHeight}
-                        liftsWithKeyboard={liftsWithKeyboard}
-                        bottomInset={bottomInset}
-                        limit={limit}
-                        headerHeight={headerHeight ?? 0}
-                        paddingVertical={paddingVertical}
-                        onMeasure={(height) => measure('content', height)}
-                        onFocus={notifyFocus}
-                      >
-                        {children}
-                      </BottomSheetContent>
-                    </View>
-                  </GestureDetector>
-                </BottomSheetContainer>
-              </SheetScrollContext.Provider>
-            </SheetContext.Provider>
-          </View>
-        </PortalProvider>
-      </GestureHandlerRootView>
-    </SheetPortal>
+                  {showHeader && (
+                    <GestureDetector gesture={gestures.header}>
+                      <View collapsable={false}>
+                        {headerComponent ? (
+                          <Slot content={headerComponent} props={headerProps} />
+                        ) : (
+                          <BottomSheetHeader
+                            config={header ?? {}}
+                            renderProps={headerProps}
+                          />
+                        )}
+                      </View>
+                    </GestureDetector>
+                  )}
+                </View>
+              )}
+              <GestureDetector gesture={gestures.content}>
+                <View collapsable={false}>
+                  <BottomSheetContent
+                    style={props.contentContainerStyle}
+                    isDynamic={isDynamic}
+                    layoutHeight={animation.layoutHeight}
+                    bottomInset={bottomInset}
+                    limit={limit}
+                    headerHeight={headerHeight ?? 0}
+                    paddingVertical={paddingVertical}
+                    onMeasure={(height) => measure('content', height)}
+                  >
+                    {children}
+                  </BottomSheetContent>
+                </View>
+              </GestureDetector>
+            </BottomSheetContainer>
+          </SheetScrollContext.Provider>
+        </SheetContext.Provider>
+      </View>
+    </GestureHandlerRootView>
   );
+
+  return modal ? <SheetModal isOpen={isMounted}>{sheet}</SheetModal> : sheet;
 }
 
 const styles = StyleSheet.create({

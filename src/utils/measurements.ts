@@ -138,30 +138,23 @@ export function resolveOptionalSize(
 
 interface FrameOptions {
   layoutHeight: number;
-  /** Height added to the sheet while the keyboard is open. */
-  lift: number;
   limit: number;
   headerHeight: number;
   paddingVertical: number;
-  /** The larger of the keyboard and the safe area. */
-  bottomSpace: number;
+  bottomInset: number;
 }
 
 /** Height left for the content once everything around it is subtracted. */
 export function getContentHeight({
   layoutHeight,
-  lift,
   limit,
   headerHeight,
   paddingVertical,
-  bottomSpace,
+  bottomInset,
 }: FrameOptions): number {
   'worklet';
   return Math.max(
     0,
-    Math.min(layoutHeight + lift, limit) -
-      headerHeight -
-      paddingVertical -
-      bottomSpace
+    Math.min(layoutHeight, limit) - headerHeight - paddingVertical - bottomInset
   );
 }

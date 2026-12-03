@@ -20,7 +20,6 @@ import {
   SheetScrollView,
   SheetSectionList,
   SmartBottomSheet,
-  SmartBottomSheetProvider,
   useBottomSheet,
 } from 'react-native-sheetify';
 import type { SmartBottomSheetRef } from 'react-native-sheetify';
@@ -288,6 +287,10 @@ function NestedSheet({ ref }: DemoProps) {
           title="Open another one"
           onPress={() => sheetManager.open('second')}
         />
+        <Button
+          title="Open one from the screen"
+          onPress={() => sheetManager.open('sibling')}
+        />
         <SmartBottomSheet name="second" header={{ title: 'Second sheet' }}>
           <View style={styles.content}>
             <Button title="Close all" onPress={sheetManager.closeAll} />
@@ -303,7 +306,7 @@ const DEMOS = [
   ['Dynamic height', 'Follows its content', DynamicSheet],
   ['List and search', 'FlatList with a custom header', ListSheet],
   ['Full screen', 'SectionList with a centered title', SectionSheet],
-  ['Form', 'Inputs that avoid the keyboard', FormSheet],
+  ['Form', 'Inputs in a scroll view', FormSheet],
   ['Floating', 'Custom container, handle and backdrop', FloatingSheet],
   ['Nested', 'Sheets on top of each other', NestedSheet],
 ] as const;
@@ -369,6 +372,15 @@ function Demos() {
           }}
         />
       ))}
+      <SmartBottomSheet name="sibling" header={{ title: 'From the screen' }}>
+        <View style={styles.content}>
+          <Button
+            title="Close the first sheet"
+            onPress={() => refs.current.Nested?.close()}
+          />
+          <Button title="Close this sheet" onPress={sheetManager.closeTop} />
+        </View>
+      </SmartBottomSheet>
       <SmartBottomSheet
         modal={false}
         visible={persistent}
@@ -386,9 +398,7 @@ function Demos() {
 export default function App() {
   return (
     <SafeAreaProvider>
-      <SmartBottomSheetProvider>
-        <Demos />
-      </SmartBottomSheetProvider>
+      <Demos />
     </SafeAreaProvider>
   );
 }

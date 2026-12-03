@@ -23,8 +23,6 @@ export interface SheetScrollContextValue {
   isTouchingScrollable: SharedValue<boolean>;
   /** Offset of the scrollable that is being touched. */
   activeScrollOffset: SharedValue<number>;
-  /** Notifies when a focused input may have to be scrolled into view. */
-  subscribeToInputFocus: (listener: () => void) => () => void;
 }
 
 export const SheetScrollContext = createContext<SheetScrollContextValue | null>(

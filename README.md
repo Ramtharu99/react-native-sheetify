@@ -13,7 +13,8 @@ A customizable bottom sheet for React Native and Expo. Gestures and animations r
 - **Dynamic height**: the sheet can follow the size of its content
 - **Custom parts**: use the built-in header, handle, backdrop and container styles, or bring your own components
 - **Scrolling**: `ScrollView`, `FlatList`, `SectionList` and other lists work together with dragging
-- **Handled for you**: keyboard, safe areas, Android back button, rotation and reduced motion
+- **No provider**: import it and use it in any component
+- **Handled for you**: safe areas, Android back button, rotation and reduced motion
 - **Several ways to control it**: a ref, a prop, a hook, or by name from anywhere
 - **TypeScript**: types for every prop, method and event
 
@@ -82,22 +83,7 @@ export default function App() {
 }
 ```
 
-A sheet fills the view it is placed in. To let sheets cover the whole app, including navigation headers and tab bars, wrap the app once:
-
-```tsx
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { SmartBottomSheetProvider } from 'react-native-sheetify';
-
-export default function Root() {
-  return (
-    <SafeAreaProvider>
-      <SmartBottomSheetProvider>
-        <App />
-      </SmartBottomSheetProvider>
-    </SafeAreaProvider>
-  );
-}
-```
+There is nothing to set up around your app. Import the sheet and use it in any component: it opens above everything, including navigation headers and tab bars.
 
 ## Examples
 
@@ -204,7 +190,6 @@ The ref also has `isOpen()`, `getCurrentIndex()` and `getCurrentPosition()`.
 | `containerStyle`       |                       | Background, radius, border, shadow, size          |
 | `enablePanDownToClose` | `true` for modals     | Swipe down to close                               |
 | `animationType`        | `'spring'`            | Or `'timing'`                                     |
-| `keyboardBehavior`     | `'interactive'`       | Or `'extend'` or `'none'`                         |
 | `onOpen`, `onClose`    |                       | The sheet finished opening or closing             |
 | `onChange`             |                       | The sheet settled on another snap point           |
 | `onDismiss`            |                       | The user closed the sheet, and how                |
@@ -213,7 +198,7 @@ See the [API reference](docs/api.md) for all of them.
 
 ## Documentation
 
-- [Guide](docs/guide.md): gestures, animations, keyboard, backdrops, events and more
+- [Guide](docs/guide.md): gestures, animations, backdrops, events and more
 - [API reference](docs/api.md)
 - [Troubleshooting](docs/troubleshooting.md)
 

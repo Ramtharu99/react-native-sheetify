@@ -14,11 +14,8 @@ interface Props {
   horizontalAlignment: 'left' | 'center' | 'right';
   position: SharedValue<number>;
   points: SharedValue<number[]>;
-  keyboardHeight: SharedValue<number>;
-  liftsWithKeyboard: boolean;
   /** Tallest the sheet can be. */
   limit: number;
-  bottomInset: number;
   bottomOffset: number;
   accessibilityLabel: string | undefined;
   testID: string | undefined;
@@ -38,10 +35,7 @@ export function BottomSheetContainer({
   horizontalAlignment,
   position,
   points,
-  keyboardHeight,
-  liftsWithKeyboard,
   limit,
-  bottomInset,
   bottomOffset,
   accessibilityLabel,
   testID,
@@ -52,10 +46,6 @@ export function BottomSheetContainer({
     const lowest = minOf(points.value);
     const current = position.value;
     const progress = lowest > 0 ? clamp(current / lowest, 0, 1) : 0;
-    const lift = liftsWithKeyboard
-      ? Math.max(0, keyboardHeight.value - bottomInset) * progress
-      : 0;
-    const height = Math.min(current + lift, Math.max(current, limit));
     const opacity = current > 0 ? 1 : 0;
 
     if (isFloating) {
@@ -63,7 +53,7 @@ export function BottomSheetContainer({
       // the lowest snap point it slides off the screen instead.
       return {
         opacity,
-        height: Math.max(height, lowest),
+        height: Math.max(current, lowest),
         transform: [{ translateY: (1 - progress) * (lowest + bottomOffset) }],
       };
     }
@@ -71,7 +61,7 @@ export function BottomSheetContainer({
     return {
       opacity,
       height: limit,
-      transform: [{ translateY: limit - height }],
+      transform: [{ translateY: limit - current }],
     };
   });
 
